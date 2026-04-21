@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#010203"> 
+    <title>Behavioral Systems Consulting™ | Legal Protocols</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Orbitron:wght@400;900&family=Space+Mono:wght@400;700&display=swap');
+        
+        :root {
+            /* Existing Palette */
+            --diamond: #f0f9ff; 
+            --amethyst: #9333ea;
+            --ruby: #ef4444;
+            --sapphire: #3b82f6;
+            --bg-void: #010203;
+            --theme-panel: rgba(5, 10, 20, 0.85);
+            
+            /* Chrysocolla-Scorodite Swirl Aesthetic */
+            --chrysocolla: #06b6d4; /* Deep Turquoise / Cyan */
+            --scorodite: #34d399;   /* Minty Leek Green */
+        }
+
+        body, html {
+            background-color: var(--bg-void) !important;
+            color: #ffffff;
+            margin: 0; padding: 0;
+            overflow-x: hidden;
+            width: 100%; height: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- BACKGROUND SWIRL ANIMATIONS --- */
+        @keyframes aurora-swirl {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+        .aesthetic-background {
+            position: fixed; inset: 0; z-index: -2; pointer-events: none;
+            background-color: var(--bg-void);
+            background-image: 
+                radial-gradient(circle at 15% 30%, rgba(6, 182, 212, 0.08), transparent 50%),
+                radial-gradient(circle at 85% 70%, rgba(52, 211, 153, 0.08), transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04), transparent 60%);
+            background-size: 200% 200%;
+            filter: blur(30px);
+            animation: aurora-swirl 25s ease-in-out infinite; 
+        }
+
+        @keyframes cosmic-drift {
+            from { transform: translate(0, 0); }
+            to { transform: translate(15%, 15%); }
+        }
+        .cosmic-stars {
+            position: fixed; inset: -50%; z-index: -1; opacity: 0.25; pointer-events: none;
+            background-image: 
+                radial-gradient(1px 1px at 10% 10%, #fff, transparent), 
+                radial-gradient(1px 1px at 30% 40%, rgba(6, 182, 212, 0.8), transparent), 
+                radial-gradient(1.5px 1.5px at 60% 20%, #fff, transparent), 
+                radial-gradient(1px 1px at 80% 80%, rgba(52, 211, 153, 0.6), transparent);
+            background-size: 250px 250px; 
+            animation: cosmic-drift 150s linear infinite; 
+        }
+
+        /* --- PAGE LAYOUT --- */
+        .page-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 110px 20px 40px 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        /* --- FIXED NAVIGATION STYLES --- */
+        .portal-btn {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        /* LEFT NAVIGATION */
+        .nav-left {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--diamond);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        .logo-text span {
+            color: var(--scorodite);
+            text-shadow: 0 0 10px var(--scorodite);
+        }
+
+        .portal-nexus { border-color: var(--sapphire); color: var(--sapphire); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        .portal-nexus:hover { background: var(--sapphire); color: #fff; box-shadow: 0 0 20px var(--sapphire); }
+
+        /* RIGHT NAVIGATION */
+        .nav-right {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .portal-chronos { border-color: var(--amethyst); color: var(--amethyst); box-shadow: 0 0 10px rgba(147, 51, 234, 0.3); }
+        .portal-chronos:hover { background: var(--amethyst); color: #fff; box-shadow: 0 0 20px var(--amethyst); }
+
+        .portal-sentinel { border-color: var(--ruby); color: var(--ruby); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+        .portal-sentinel:hover { background: var(--ruby); color: #fff; box-shadow: 0 0 20px var(--ruby); }
+
+
+        /* =========================================
+           ANIMATED 3D CORE LOGO CSS
+           ========================================= */
+        .logo-container-small {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-container-medium {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .animated-logo {
+            position: relative;
+            width: 80px; height: 80px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .logo-container-small .animated-logo { transform: scale(0.4); }
+        .logo-container-medium .animated-logo { transform: scale(0.8); }
+
+        .brain-socket {
+            position: relative; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 200; pointer-events: none; 
+            width: 80px; height: 80px;
+            animation: brain-alive 6.6s infinite ease-in-out; 
+            border-radius: 50%;
+        }
+        .brain-core {
+            width: 100%; height: 100%; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; position: relative;
+            pointer-events: none; 
+        }
+        .brain-orb {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, var(--chrysocolla) 20%, rgba(5, 10, 20, 0.9) 70%);
+            mix-blend-mode: screen; pointer-events: none;
+            animation: orb-breathe 6.6s infinite ease-in-out;
+        }
+        .diamond-core-3d {
+            position: absolute; z-index: 40;
+            width: 35px; height: 35px; 
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none; transform-style: preserve-3d;
+        }
+        .gem-spin-container {
+            position: absolute; width: 100%; height: 100%;
+            transform-style: preserve-3d; animation: spin-3d 12s linear infinite; pointer-events: none;
+        }
+        .gem-plane {
+            position: absolute; width: 100%; height: 100%;
+            border: 2px solid var(--chrysocolla); background: rgba(6, 182, 212, 0.15);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.5), inset 0 0 10px rgba(6, 182, 212, 0.5);
+            transform-style: preserve-3d; pointer-events: none;
+            animation: border-breathe 6.6s infinite ease-in-out;
+        }
+        .plane-1 { transform: rotateX(60deg) rotateZ(45deg); }
+        .plane-2 { transform: rotateY(60deg) rotateZ(45deg); }
+        .plane-3 { transform: rotateX(90deg) rotateY(45deg); opacity: 0.6; }
+        .center-gem {
+            position: absolute; width: 10px; height: 10px;
+            transform: rotate(45deg); z-index: 50; pointer-events: none;
+            animation: pulse-gem 3.3s infinite ease-in-out;
+        }
+
+        @keyframes brain-alive {
+            0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 15px var(--scorodite)); transform: scale(0.97); }
+            50% { opacity: 1; filter: drop-shadow(0 0 30px var(--chrysocolla)); transform: scale(1.03); }
+        }
+        @keyframes orb-breathe {
+            0%, 100% { background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, var(--scorodite) 20%, rgba(5, 10, 20, 0.9) 70%); }
+            50% { background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, var(--chrysocolla) 20%, rgba(5, 10, 20, 0.9) 70%); }
+        }
+        @keyframes border-breathe {
+            0%, 100% { border-color: var(--scorodite); box-shadow: 0 0 10px rgba(52, 211, 153, 0.5), inset 0 0 8px rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.15); }
+            50% { border-color: var(--chrysocolla); box-shadow: 0 0 20px rgba(6, 182, 212, 0.6), inset 0 0 15px rgba(6, 182, 212, 0.6); background: rgba(6, 182, 212, 0.2); }
+        }
+        @keyframes spin-3d { 0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); } }
+        @keyframes pulse-gem {
+            0%, 100% { transform: rotate(45deg) scale(0.8); background: #f0f9ff; box-shadow: 0 0 10px #fff, 0 0 15px var(--scorodite); }
+            50% { transform: rotate(45deg) scale(1.3); background: #ffffff; box-shadow: 0 0 20px #fff, 0 0 40px var(--chrysocolla), 0 0 60px var(--chrysocolla); }
+        }
+
+
+        /* --- CONTENT CONTAINER --- */
+        .legal-terminal {
+            width: 100%;
+            max-width: 800px;
+            background: var(--theme-panel);
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 40px;
+            box-sizing: border-box;
+            animation: fade-in-up 0.6s ease-out forwards;
+        }
+
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- TYPOGRAPHY & AESTHETIC --- */
+        .terminal-header { text-align: center; margin-bottom: 40px; }
+        
+        .title-main {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            color: var(--chrysocolla);
+            text-shadow: 0 0 15px var(--chrysocolla);
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        .title-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--diamond);
+            letter-spacing: 0.2em;
+            opacity: 0.7;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        
+        .transparency-note {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--scorodite);
+            letter-spacing: 0.1em;
+            margin: 15px 0 0 0;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .legal-section { margin-bottom: 40px; }
+        
+        .legal-section h2 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            color: var(--chrysocolla);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.3);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 0 5px rgba(6, 182, 212, 0.5);
+            display: flex;
+            align-items: center;
+        }
+        
+        .legal-section h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: var(--scorodite);
+            margin-right: 12px;
+            box-shadow: 0 0 10px var(--scorodite);
+            border-radius: 50%;
+        }
+        
+        .legal-section p { font-size: 0.95rem; line-height: 1.7; color: #cbd5e1; margin-bottom: 15px; }
+        .legal-section ol { padding-left: 20px; margin-top: 15px; color: #cbd5e1; }
+        .legal-section li { font-size: 0.95rem; line-height: 1.7; margin-bottom: 15px; padding-left: 10px; }
+
+        .legal-section strong {
+            color: var(--chrysocolla);
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .legal-disclaimer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 800px) {
+            .legal-terminal { padding: 25px 20px; }
+            .page-wrapper { padding-top: 130px; } 
+            
+            .nav-left { flex-direction: column; align-items: flex-start; gap: 10px; top: 15px; left: 15px; }
+            .nav-right { flex-direction: column; align-items: flex-end; gap: 10px; top: 15px; right: 15px; }
+            .portal-btn { padding: 6px 12px; font-size: 0.65rem; }
+            .logo-text { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="aesthetic-background"></div>
+    <div class="cosmic-stars"></div>
+
+    <div class="nav-left">
+        <div class="brand-logo">
+            <div class="logo-container-small">
+                <div class="animated-logo">
+                    <div class="brain-socket">
+                        <div class="brain-core">
+                            <div class="brain-orb"></div>
+                            <div class="diamond-core-3d">
+                                <div class="gem-spin-container">
+                                    <div class="gem-plane plane-1"></div>
+                                    <div class="gem-plane plane-2"></div>
+                                    <div class="gem-plane plane-3"></div>
+                                </div>
+                                <div class="center-gem"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span class="logo-text">BSC<span>™</span></span>
+        </div>
+        
+        <a href="nexus.html" class="portal-btn portal-nexus">
+            <i data-lucide="cpu" style="width: 14px; height: 14px;"></i> Nexus
+        </a>
+    </div>
+
+    <div class="nav-right">
+        <a href="chronos.html" class="portal-btn portal-chronos">
+            <i data-lucide="clock" style="width: 14px; height: 14px;"></i> Chronos
+        </a>
+        <a href="sentinel.html" class="portal-btn portal-sentinel">
+            <i data-lucide="shield" style="width: 14px; height: 14px;"></i> Sentinel
+        </a>
+    </div>
+
+    <div class="page-wrapper">
+        <main class="legal-terminal">
+            
+            <header class="terminal-header">
+                <div class="logo-container-medium">
+                    <div class="animated-logo">
+                        <div class="brain-socket">
+                            <div class="brain-core">
+                                <div class="brain-orb"></div>
+                                <div class="diamond-core-3d">
+                                    <div class="gem-spin-container">
+                                        <div class="gem-plane plane-1"></div>
+                                        <div class="gem-plane plane-2"></div>
+                                        <div class="gem-plane plane-3"></div>
+                                    </div>
+                                    <div class="center-gem"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h1 class="title-main">Legal Protocols</h1>
+                <p class="title-sub">Behavioral Systems Consulting™</p>
+                <p class="transparency-note">Operated by Johnny Cartwright Jr.</p>
+            </header>
+
+            <section class="legal-section">
+                <h2>Terms of Service</h2>
+                <p>Welcome to <strong>Behavioral Systems Consulting™</strong>. By utilizing our Chronos Zenith scheduling system, you agree to comply with and be bound by the following terms of service.</p>
+                <ol>
+                    <li><strong>Services Provided:</strong> We provide automated scheduling and professional consulting services. By booking an appointment, you agree to provide accurate and current information.</li>
+                    <li><strong>Cancellations & Rescheduling:</strong> We respect your time and ours. If you need to cancel or reschedule, please do so at least 24 hours in advance using the link provided in your confirmation email.</li>
+                    <li><strong>Limitation of Liability:</strong> <strong>Behavioral Systems Consulting™</strong> shall not be held liable for any direct, indirect, incidental, or consequential damages resulting from the use or inability to use our systems or services.</li>
+                    <li><strong>Governing Law & Modifications:</strong> These terms are governed by the laws of the State of Alaska, without regard to conflict-of-law principles. We reserve the right to update these terms at any time, and continued use of our scheduling system constitutes acceptance of those changes.</li>
+                </ol>
+            </section>
+
+            <section class="legal-section">
+                <h2>Privacy Policy</h2>
+                <p>Your privacy is strictly protected under our data protocols. This policy outlines how we collect, use, and safeguard your data.</p>
+                <ol>
+                    <li><strong>Data Collection & Retention:</strong> We collect your name, email address, phone number, and company information strictly for the purpose of fulfilling your service requests and managing appointments. We retain this data only as long as necessary to provide these services.</li>
+                    <li><strong>SMS & Email Communications:</strong> If you explicitly opt-in via our scheduling form, we use your contact data to send automated appointment reminders and relevant updates. Message frequency varies. Standard message and data rates may apply. You can reply <strong>STOP</strong> to any SMS message at any time to instantly opt-out, or reply <strong>HELP</strong> for assistance.</li>
+                    <li><strong>Third-Party Sharing:</strong> We do not sell, rent, or lease your personal data to third parties. Data is only processed through secure API gateways (e.g., <strong>Make.com</strong>, <strong>Google Calendar</strong>, <strong>Twilio</strong>) strictly to execute the services you requested.</li>
+                </ol>
+            </section>
+
+            <div class="legal-disclaimer">
+                Disclaimer: These policies are provided for general operational transparency and should be reviewed by qualified legal counsel for Alaska-specific and industry-specific compliance.
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0514">
+    <title>Automation Savings Calculator | BSC</title>
+    <style>
+        :root {
+            --primary: #ff5500;
+            --secondary: #aa00ff;
+            --light-text: #ffaa80;
+            --deep-bg: #0a0514;
+            --panel-bg: rgba(15, 5, 25, 0.85);
+            --danger: #ff0055;
+            --success: #00ff88;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            background-color: var(--deep-bg);
+            overflow: hidden;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a0a2a 0%, #0a0514 100%);
+            color: var(--primary);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+        }
+
+        @keyframes cosmic-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+        @keyframes star-drift { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+        .aesthetic-background {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 75% 25%, rgba(255, 85, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 25% 75%, rgba(170, 0, 255, 0.05) 0%, transparent 50%);
+            animation: cosmic-pulse 13.2s infinite ease-in-out;
+        }
+
+        .cosmic-stars {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.3;
+            pointer-events: none;
+            background-image:
+                radial-gradient(1px 1px at 10% 10%, #fff, transparent),
+                radial-gradient(1px 1px at 30% 40%, rgba(255, 85, 0, 0.8), transparent),
+                radial-gradient(1.5px 1.5px at 60% 20%, #fff, transparent),
+                radial-gradient(1px 1px at 80% 80%, rgba(170, 0, 255, 0.8), transparent),
+                radial-gradient(1.5px 1.5px at 20% 90%, #fff, transparent),
+                radial-gradient(1px 1px at 90% 30%, #fff, transparent);
+            background-size: 200px 200px;
+            animation: star-drift 120s linear infinite;
+        }
+
+        .header-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            margin-top: 10px;
+        }
+
+        .brain-socket {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            pointer-events: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+            animation: core-float 4s infinite ease-in-out;
+        }
+
+        .brain-core {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            pointer-events: none;
+        }
+
+        .brain-orb {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, var(--secondary) 25%, rgba(10, 5, 20, 0.9) 70%);
+            mix-blend-mode: screen;
+            pointer-events: none;
+            animation: orb-pulse 3.3s infinite ease-in-out;
+        }
+
+        .diamond-core-3d {
+            position: absolute;
+            z-index: 40;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transform-style: preserve-3d;
+        }
+
+        .gem-spin-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            animation: spin-3d 8s linear infinite;
+            pointer-events: none;
+        }
+
+        .gem-plane {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            pointer-events: none;
+            border: 2px solid var(--primary);
+            background: rgba(255, 85, 0, 0.15);
+            box-shadow: 0 0 15px rgba(255, 85, 0, 0.5), inset 0 0 10px rgba(255, 85, 0, 0.5);
+            animation: plane-pulse 3.3s infinite ease-in-out;
+        }
+
+        .plane-1 { transform: rotateX(60deg) rotateZ(45deg); }
+        .plane-2 { transform: rotateY(60deg) rotateZ(45deg); }
+        .plane-3 { transform: rotateX(90deg) rotateY(45deg); opacity: 0.6; }
+
+        .center-gem {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            transform: rotate(45deg);
+            z-index: 50;
+            pointer-events: none;
+            background: #fff;
+            box-shadow: 0 0 10px #fff, 0 0 20px var(--secondary);
+            animation: gem-pulse 3.3s infinite ease-in-out;
+        }
+
+        @keyframes core-float {
+            0%, 100% { transform: translateY(0) scale(0.97); filter: drop-shadow(0 0 20px var(--secondary)); }
+            50% { transform: translateY(-3px) scale(1.03); filter: drop-shadow(0 0 25px var(--primary)); }
+        }
+
+        @keyframes orb-pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; filter: brightness(1.2); }
+        }
+
+        @keyframes plane-pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 85, 0, 0.4), inset 0 0 8px rgba(255, 85, 0, 0.4); }
+            50% { box-shadow: 0 0 20px rgba(255, 85, 0, 0.8), inset 0 0 15px rgba(255, 85, 0, 0.8); }
+        }
+
+        @keyframes gem-pulse {
+            0%, 100% { transform: rotate(45deg) scale(0.8); box-shadow: 0 0 10px #fff, 0 0 15px var(--secondary); }
+            50% { transform: rotate(45deg) scale(1.3); box-shadow: 0 0 20px #fff, 0 0 35px var(--secondary), 0 0 50px var(--secondary); }
+        }
+
+        @keyframes spin-3d {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+        }
+
+        h1 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 5px 0 0 0;
+            color: var(--light-text);
+            text-shadow: 0 0 10px var(--primary);
+            text-align: center;
+        }
+
+        .title-subtext {
+            font-size: 0.62rem;
+            color: var(--light-text);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 6px;
+            opacity: 0.9;
+            text-align: center;
+        }
+
+        .calculator {
+            background: var(--panel-bg);
+            border: 1px solid rgba(170, 0, 255, 0.4);
+            border-radius: 20px;
+            width: 94%;
+            max-width: 480px;
+            flex-grow: 1;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            z-index: 20;
+            position: relative;
+        }
+
+        .calculator::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            border-radius: 20px;
+            background: linear-gradient(to bottom, transparent 50%, rgba(255, 85, 0, 0.03) 51%, transparent 51%);
+            background-size: 100% 4px;
+            opacity: 0.5;
+        }
+
+        .scroll-container {
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: min(20px, 3vh) 25px;
+            position: relative;
+            z-index: 60;
+        }
+
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        .scroll-container::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 10px; }
+
+        .input-group { margin-bottom: min(15px, 2vh); }
+        .input-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 5px;
+        }
+
+        .label-block span {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--light-text);
+            font-weight: bold;
+        }
+
+        .sub-label {
+            font-size: 0.55rem;
+            color: #9c8db1;
+            display: block;
+            margin-top: 2px;
+            line-height: 1.35;
+        }
+
+        .manual-input {
+            background: rgba(170, 0, 255, 0.15);
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            width: 120px;
+            text-align: right;
+            padding: 5px 10px;
+            outline: none;
+            text-shadow: 0 0 10px var(--secondary);
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+
+        .manual-input:focus {
+            box-shadow: 0 0 15px var(--primary);
+            border-color: var(--primary);
+            background: rgba(255, 85, 0, 0.1);
+        }
+
+        .output-panel {
+            text-align: center;
+            border-top: 1px dashed var(--secondary);
+            padding-top: min(12px, 1.5vh);
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-text {
+            font-size: 0.7rem;
+            max-width: 90%;
+            margin: 0 auto 5px;
+            line-height: 1.25;
+            color: var(--light-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .output-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+            margin: 0;
+        }
+
+        .supporting-output {
+            font-size: 0.82rem;
+            color: var(--white);
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        .supporting-copy {
+            font-size: 0.68rem;
+            color: #c9bfd8;
+            max-width: 92%;
+            margin: 8px auto 0;
+            line-height: 1.4;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #ccc;
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 5px;
+            border-left: 3px solid;
+            gap: 10px;
+        }
+
+        .breakdown-human { border-left-color: var(--danger); }
+        .breakdown-auto { border-left-color: var(--success); }
+
+        .info-note {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(170, 0, 255, 0.3);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 18px;
+            text-align: left;
+        }
+
+        .info-note h3 {
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 0;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 85, 0, 0.3);
+            padding-bottom: 5px;
+        }
+
+        .info-note p {
+            font-size: 0.7rem;
+            color: #ccc;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--secondary);
+            font-weight: bold;
+            z-index: 10;
+            padding-bottom: 1vh;
+        }
+
+        @media (max-height: 700px) {
+            .brain-socket { transform: scale(0.8); margin-bottom: -10px; }
+            .calculator { max-height: 64vh; }
+            .manual-input { font-size: 1.1rem; width: 100px; }
+            .output-value { font-size: 2.4rem; }
+            h1 { font-size: 0.75rem; margin-top: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aesthetic-background"></div>
+    <div class="cosmic-stars"></div>
+
+    <header class="header-section">
+        <div class="brain-socket">
+            <div class="brain-core">
+                <div class="brain-orb"></div>
+                <div class="diamond-core-3d">
+                    <div class="gem-spin-container">
+                        <div class="gem-plane plane-1"></div>
+                        <div class="gem-plane plane-2"></div>
+                        <div class="gem-plane plane-3"></div>
+                    </div>
+                    <div class="center-gem"></div>
+                </div>
+            </div>
+        </div>
+        <h1>Automation Savings Calculator</h1>
+        <div class="title-subtext">Compare manual labor costs to automation costs</div>
+    </header>
+
+    <main class="calculator">
+        <div class="scroll-container">
+
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="label-block">
+                        <span>Average Hourly Pay ($)</span>
+                        <span class="sub-label">Hourly cost of the person doing the manual work</span>
+                    </div>
+                    <input type="number" id="hourly-rate" class="manual-input" inputmode="decimal" value="25" min="0">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="label-block">
+                        <span>Manual Hours Per Week</span>
+                        <span class="sub-label">Hours spent each week on repetitive admin tasks</span>
+                    </div>
+                    <input type="number" id="weekly-hours" class="manual-input" inputmode="decimal" value="20" min="0">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="label-block">
+                        <span>Monthly Automation Cost ($)</span>
+                        <span class="sub-label">Software and system cost to automate the work</span>
+                    </div>
+                    <input type="number" id="saas-cost" class="manual-input" inputmode="decimal" value="150" min="0">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="label-block">
+                        <span>Time Period (Years)</span>
+                        <span class="sub-label">Includes 15% payroll burden and 3% annual wage growth</span>
+                    </div>
+                    <input type="number" id="timeline" class="manual-input" inputmode="decimal" value="3" min="1" max="10">
+                </div>
+            </div>
+
+            <section class="output-panel">
+                <div class="summary-text">Estimated total savings from automation</div>
+                <div class="output-value" id="net-savings">$0</div>
+                <div class="supporting-output" id="monthly-savings">$0 saved per month</div>
+                <div class="supporting-copy" id="savings-copy">
+                    Based on your inputs, automation costs less than manual labor over this time period.
+                </div>
+
+                <div class="breakdown-row breakdown-human">
+                    <span>Total Manual Labor Cost:</span>
+                    <span id="cost-human">$0</span>
+                </div>
+
+                <div class="breakdown-row breakdown-auto">
+                    <span>Total Automation Cost:</span>
+                    <span id="cost-auto">$0</span>
+                </div>
+            </section>
+
+            <div class="info-note">
+                <h3>How This Estimate Works</h3>
+                <p>
+                    This calculator compares the projected cost of manual labor against the projected cost of automation over the same period. Manual labor includes a 15% employer burden and a 3% annual wage increase. Automation is treated as a fixed monthly operating cost.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>BEHAVIORAL SYSTEMS CONSULTING™️ // 2026</footer>
+
+    <script>
+        const inputs = ['hourly-rate', 'weekly-hours', 'saas-cost', 'timeline'];
+
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', calculateSavings);
+            el.addEventListener('keydown', (e) => {
+                if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
+            });
+        });
+
+        function formatCurrency(value) {
+            const sign = value < 0 ? "-" : "";
+            return sign + "$" + Math.abs(Math.round(value)).toLocaleString();
+        }
+
+        function calculateSavings() {
+            const hourlyRate = parseFloat(document.getElementById('hourly-rate').value) || 0;
+            const hoursPerWeek = parseFloat(document.getElementById('weekly-hours').value) || 0;
+            const monthlyAutomation = parseFloat(document.getElementById('saas-cost').value) || 0;
+            const years = Math.max(1, parseInt(document.getElementById('timeline').value) || 1);
+
+            let totalManualCost = 0;
+            let currentRate = hourlyRate * 1.15;
+
+            for (let i = 0; i < years; i++) {
+                totalManualCost += currentRate * hoursPerWeek * 52;
+                currentRate *= 1.03;
+            }
+
+            const totalAutomationCost = monthlyAutomation * 12 * years;
+            const netSavings = totalManualCost - totalAutomationCost;
+            const monthlySavings = netSavings / (years * 12);
+
+            document.getElementById('net-savings').innerText = formatCurrency(netSavings);
+            document.getElementById('monthly-savings').innerText = formatCurrency(monthlySavings) + " per month";
+
+            document.getElementById('cost-human').innerText = formatCurrency(totalManualCost);
+            document.getElementById('cost-auto').innerText = formatCurrency(totalAutomationCost);
+
+            const copyEl = document.getElementById('savings-copy');
+
+            if (netSavings > 0) {
+                copyEl.innerText = "Based on your inputs, automation costs less than manual labor over this time period.";
+            } else if (netSavings < 0) {
+                copyEl.innerText = "Based on your inputs, automation currently costs more than manual labor over this time period.";
+            } else {
+                copyEl.innerText = "Based on your inputs, manual labor and automation cost about the same over this time period.";
+            }
+        }
+
+        calculateSavings();
+    </script>
+</body>
+</html>

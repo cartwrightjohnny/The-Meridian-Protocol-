@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#010203"> 
+    <title>MERIDIAN | Architect Link</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --cyan: #22d3ee;
+            --emerald: #10b981;
+            --sapphire: #3b82f6;
+            --ruby: #ef4444;
+            --bg-void: #010203;
+            --glass-bg: rgba(5, 8, 12, 0.6);
+            --glass-border: rgba(34, 211, 238, 0.2);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-void) !important;
+            color: #ffffff;
+            font-family: 'Space Mono', monospace;
+            overflow-x: hidden; 
+            overflow-y: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Custom Scrollbar --- */
+        body::-webkit-scrollbar { width: 6px; }
+        body::-webkit-scrollbar-track { background: rgba(0,0,0,0.5); }
+        body::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 10px; }
+
+        #app-container {
+            position: relative; width: 100%; display: flex; flex-direction: column; align-items: center;
+            min-height: 100%; padding-bottom: 4rem; z-index: 10;
+        }
+
+        /* --- Calming Cosmic Aurora Background --- */
+        @keyframes aurora-swirl {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+        .aesthetic-background {
+            position: fixed; inset: 0; z-index: -2; pointer-events: none;
+            background-color: var(--bg-void);
+            background-image: 
+                radial-gradient(circle at 15% 30%, rgba(34, 211, 238, 0.08), transparent 50%),
+                radial-gradient(circle at 85% 70%, rgba(16, 185, 129, 0.06), transparent 50%),
+                radial-gradient(circle at 50% 90%, rgba(147, 51, 234, 0.05), transparent 50%);
+            background-size: 200% 200%;
+            filter: blur(25px);
+            animation: aurora-swirl 35s ease-in-out infinite; 
+        }
+
+        @keyframes cosmic-drift {
+            from { transform: translate(0, 0); }
+            to { transform: translate(15%, 15%); }
+        }
+        .cosmic-stars {
+            position: fixed; inset: -50%; z-index: -1; opacity: 0.2; pointer-events: none;
+            background-image: 
+                radial-gradient(1px 1px at 10% 10%, #fff, transparent), 
+                radial-gradient(1.5px 1.5px at 60% 20%, #fff, transparent), 
+                radial-gradient(1px 1px at 80% 80%, rgba(16, 185, 129, 0.5), transparent);
+            background-size: 250px 250px; 
+            animation: cosmic-drift 180s linear infinite; 
+        }
+
+        /* --- TOP NAVIGATION --- */
+        .top-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            width: 100%; padding: 1.5rem 1.5rem 3rem 1.5rem;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            z-index: 2000;
+            background: linear-gradient(to bottom, rgba(1,2,3,0.95) 20%, rgba(1,2,3,0.6) 60%, transparent 100%);
+            pointer-events: none; 
+        }
+        
+        .top-nav-inner {
+            width: 100%; max-width: 1000px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            pointer-events: auto; 
+        }
+        
+        .nav-col-right {
+            display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-end;
+        }
+
+        .portal-btn {
+            padding: 0.6rem 1.2rem; font-family: 'Orbitron', sans-serif; font-size: 0.65rem;
+            letter-spacing: 2px; text-transform: uppercase;
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px);
+            border-radius: 4px; cursor: pointer; text-decoration: none; font-weight: 900;
+            transition: 0.4s ease; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-left { border: 1px solid var(--sapphire); color: var(--sapphire); box-shadow: inset 0 0 10px rgba(59,130,246,0.1), 0 0 15px rgba(59,130,246,0.2); text-shadow: 0 0 5px var(--sapphire); }
+        .btn-left:hover { background: var(--sapphire); color: #fff; box-shadow: 0 0 20px var(--sapphire); text-shadow: none; }
+        
+        .btn-right-sentinel { border: 1px solid var(--ruby); color: var(--ruby); box-shadow: inset 0 0 8px rgba(239,68,68,0.1), 0 0 12px rgba(239,68,68,0.15); text-shadow: 0 0 4px var(--ruby); }
+        .btn-right-sentinel:hover { background: var(--ruby); color: #fff; box-shadow: 0 0 16px var(--ruby); text-shadow: none; }
+
+        .btn-right-chronos { border: 1px solid var(--emerald); color: var(--emerald); box-shadow: inset 0 0 8px rgba(16,185,129,0.1), 0 0 12px rgba(16,185,129,0.15); text-shadow: 0 0 4px var(--emerald); }
+        .btn-right-chronos:hover { background: var(--emerald); color: #fff; box-shadow: 0 0 16px var(--emerald); text-shadow: none; }
+
+        @keyframes respiratory {
+            0%, 100% { border-color: var(--cyan); box-shadow: 0 0 15px rgba(34, 211, 238, 0.2); color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+            50% { border-color: var(--sapphire); box-shadow: 0 0 30px rgba(37, 99, 235, 0.4); color: var(--sapphire); text-shadow: 0 0 10px var(--sapphire); }
+        }
+        .animate-respiratory { animation: respiratory 6.5s ease-in-out infinite; }
+
+        /* --- 3D CORE --- */
+        .logo-stage {
+            position: relative; width: 100%; height: 250px; 
+            display: flex; align-items: center; justify-content: center;
+            margin-top: 7rem; margin-bottom: 2rem; z-index: 50; 
+        }
+
+        .load-line-l, .load-line-r { position: absolute; top: 50%; height: 2px; z-index: 20; width: 0%; }
+        .load-line-l { left: 0; background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.2) 30%, var(--cyan) 80%, #fff 100%); box-shadow: 0 0 15px var(--cyan); animation: shoot-in-left 2s forwards ease-in-out; }
+        .load-line-r { right: 0; background: linear-gradient(270deg, transparent 0%, rgba(37, 99, 235, 0.2) 30%, var(--sapphire) 80%, #fff 100%); box-shadow: 0 0 15px var(--sapphire); animation: shoot-in-right 2s forwards ease-in-out; }
+        
+        .brain-socket { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; pointer-events: none; width: 140px; height: 140px; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%) scale(0.5); animation: wake-eye 1s ease-in-out 1.5s forwards, brain-alive 6.6s infinite ease-in-out 2.5s; }
+        .brain-core { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; pointer-events: none; overflow: hidden; }
+        .brain-orb { position: absolute; width: 150%; height: 150%; border-radius: 50%; background: conic-gradient(from 0deg, var(--cyan), var(--sapphire), var(--cyan), var(--sapphire), var(--cyan)); mix-blend-mode: screen; pointer-events: none; animation: orb-spin 12s linear infinite; }
+        
+        @keyframes orb-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes wake-eye { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+        @keyframes brain-alive { 0%, 100% { filter: drop-shadow(0 0 25px rgba(37,99,235,0.8)); transform: translate(-50%, -50%) scale(0.97); } 50% { filter: drop-shadow(0 0 30px rgba(34,211,238,0.8)); transform: translate(-50%, -50%) scale(1.03); } }
+
+        /* --- CONTENT CONTAINERS --- */
+        @keyframes fade-up { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        
+        .info-container {
+            width: 92%; max-width: 800px; 
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem 2rem; margin-bottom: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 30px rgba(34, 211, 238, 0.05);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            z-index: 10;
+            opacity: 0; animation: fade-up 1s ease-out 1s forwards;
+            position: relative;
+        }
+
+        /* --- SERVICE INTAKE (DOMINANT PASS) --- */
+        .service-intake {
+            max-width: 700px;
+            margin: 0 auto 2.5rem auto;
+            padding: 1.75rem;
+            border-radius: 18px;
+            border: 1px solid rgba(34, 211, 238, 0.45); /* Pushed dominance */
+            background: rgba(5, 8, 12, 0.85);
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.15), inset 0 0 18px rgba(34, 211, 238, 0.04);
+            text-align: center;
+            transition: 0.4s ease;
+        }
+
+        .service-intake-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
+
+        .service-intake-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0.95rem 1.35rem; border-radius: 999px;
+            text-decoration: none; font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em;
+            text-transform: uppercase; transition: 0.3s ease;
+        }
+
+        .primary-btn {
+            color: #fff; border: 1px solid var(--cyan);
+            background: rgba(34, 211, 238, 0.16);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+        }
+
+        .primary-btn:hover { background: rgba(34, 211, 238, 0.24); box-shadow: 0 0 26px rgba(34, 211, 238, 0.32); transform: translateY(-2px); }
+
+        .secondary-btn {
+            color: var(--emerald); border: 1px solid var(--emerald);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .tron-title {
+            font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(1.4rem, 4vw, 2.5rem);
+            text-align: center; letter-spacing: 4px; margin: 0 0 0.5rem 0;
+        }
+        
+        .tron-subtitle {
+            font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: 700;
+            text-align: center; letter-spacing: 0.3em;
+            margin-bottom: 2.5rem; text-transform: uppercase;
+        }
+
+        /* --- LEGIBLE BIO SECTION --- */
+        .bio-section {
+            font-family: 'Inter', sans-serif; font-size: 1.05rem; line-height: 1.8;
+            color: #ffffff; text-align: left; max-width: 700px; margin: 0 auto 3rem auto;
+            border-bottom: 1px solid rgba(34,211,238,0.2); padding-bottom: 2rem;
+            transition: 0.6s ease;
+        }
+
+        .bio-section strong { color: var(--cyan); font-weight: 700; }
+
+        .module-list { list-style: none; padding-left: 0; margin-top: 1.5rem; }
+        .module-list li { margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 10px; }
+        .module-list li::before { content: '>'; color: var(--sapphire); font-family: 'Orbitron', sans-serif; font-weight: bold; }
+
+        /* DATA GRID */
+        .data-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; max-width: 600px; margin: 0 auto; transition: 0.6s ease; }
+        @media (min-width: 600px) { .data-grid { grid-template-columns: 1fr 1fr; } }
+        
+        .data-card {
+            background: rgba(0,0,0,0.4); border: 1px solid rgba(37,99,235,0.2); border-radius: 12px;
+            padding: 1.2rem; border-left: 3px solid var(--sapphire); transition: 0.3s;
+        }
+        .data-card.emerald-accent { border-left-color: var(--cyan); }
+        
+        .data-label { color: var(--sapphire); font-size: 0.65rem; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; opacity: 0.8; }
+        .data-card.emerald-accent .data-label { color: var(--cyan); }
+        .data-value { color: #fff; font-size: 0.9rem; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .data-value a { color: #fff; text-decoration: none; transition: 0.3s; }
+        .data-value a:hover { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+
+        /* Content Dimmer Class */
+        .content-dimmed { opacity: 0.45; filter: grayscale(0.3); pointer-events: none; }
+
+        /* SOCIAL GRID */
+        .social-label { text-align: center; color: var(--cyan); font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase; margin: 3rem 0 1.5rem 0; font-weight: bold; }
+        .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 500px; margin: 0 auto; }
+        
+        .social-link {
+            padding: 1rem; border: 1px solid var(--cyan); font-size: 0.75rem; border-radius: 8px;
+            text-align: center; color: var(--cyan); text-decoration: none; transition: 0.4s;
+            text-transform: uppercase; font-family: 'Orbitron', sans-serif;
+            background: rgba(34, 211, 238, 0.05); display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 0 8px rgba(34,211,238,0.15); text-shadow: 0 0 4px var(--cyan);
+        }
+        .social-link:hover { border-color: var(--sapphire); background: rgba(37, 99, 235, 0.15); color: #fff; transform: scale(1.02); }
+
+        /* --- THE MASTER CTA --- */
+        .master-cta {
+            position: relative; overflow: hidden;
+            width: 92%; max-width: 800px; padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(34,211,238,0.05), rgba(37,99,235,0.05)); 
+            border: 1px solid var(--cyan); border-radius: 16px;
+            text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 12px;
+            font-family: 'Orbitron', sans-serif; color: var(--cyan); font-weight: 900; font-size: 0.9rem;
+            letter-spacing: 4px; text-transform: uppercase; transition: 0.4s;
+            z-index: 10; opacity: 0; animation: fade-up 1s ease-out 1.3s forwards;
+            backdrop-filter: blur(10px);
+        }
+        
+        .master-cta::before {
+            content: ''; position: absolute; top: 0; left: -150%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transform: skewX(-20deg); animation: btn-shine 4s infinite;
+        }
+        @keyframes btn-shine { 0% { left: -150%; } 20%, 100% { left: 200%; } }
+
+        .master-cta:hover { background: rgba(34, 211, 238, 0.15); color: #fff; border-color: #fff; transform: translateY(-3px); }
+
+        /* Utility classes for CTA override */
+        .master-cta.service-active { 
+            border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald); background: rgba(0,0,0,0.4); opacity: 0.8;
+        }
+        .master-cta.service-active::before { display: none; }
+    </style>
+</head>
+<body>
+    <div class="aesthetic-background"></div>
+    <div class="cosmic-stars"></div>
+
+    <div id="app-container">
+        
+        <nav class="top-nav">
+            <div class="top-nav-inner">
+                <a href="services.html" class="portal-btn btn-left"><i data-lucide="arrow-left" style="width:14px; height:14px;"></i> RETURN</a>
+                <div class="nav-col-right">
+                    <a href="sentinel.html" class="portal-btn btn-right-sentinel">SENTINEL <i data-lucide="zap" style="width:14px; height:14px;"></i></a>
+                    <a href="chronos.html" class="portal-btn btn-right-chronos">CHRONOS <i data-lucide="calendar" style="width:14px; height:14px;"></i></a>
+                </div>
+            </div>
+        </nav>
+
+        <header class="logo-stage">
+            <div class="load-line-l"></div>
+            <div class="load-line-r"></div>
+            <div class="brain-socket">
+                <div class="brain-core">
+                    <div class="brain-orb"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="info-container">
+            <div id="service-intake" class="service-intake" style="display:none;">
+                <div class="service-intake-label">Selected Service</div>
+                <div id="service-intake-title" class="service-intake-title">General Inquiry</div>
+                <div id="service-intake-copy" class="service-intake-copy">Tell me what you need built or fixed.</div>
+                <div class="service-intake-actions">
+                    <a id="service-primary-cta" href="#" class="service-intake-btn primary-btn">Start Request</a>
+                    <a id="service-secondary-cta" href="tel:+19072302975" class="service-intake-btn secondary-btn">Call Direct</a>
+                </div>
+            </div>
+
+            <h1 class="tron-title animate-respiratory">ARCHITECT ACCESS</h1>
+            <div class="tron-subtitle animate-respiratory">[ JOHNNY CARTWRIGHT JR. / WEB DESIGN + DIGITAL TOOLS ]</div>
+            
+            <div id="bio-block" class="bio-section">
+                <p>Johnny Cartwright Jr. is the Founder of <strong>Behavioral Systems Consulting™</strong> and a systems architect focused on <strong>web design, custom calculators, digital tools, and automation-driven business builds</strong>.</p>
+                <p>He helps businesses improve how they look, how they function, and how they convert by building cleaner websites, smarter tools, and systems that reduce friction for both staff and clients.</p>
+                <p>This work operates under the <strong>Meridian Protocol™</strong> — a framework that combines digital infrastructure, process design, and behavioral precision to strengthen long-term business performance.</p>
+                <ul class="module-list">
+                    <li><strong>Web Design</strong> — cleaner, sharper pages built to improve clarity, trust, and conversion.</li>
+                    <li><strong>Custom Digital Tools</strong> — calculators, diagnostics, and interactive tools tailored to real business needs.</li>
+                    <li><strong>Systems Automation</strong> — workflows that reduce delay, manual effort, and dropped opportunities.</li>
+                </ul>
+            </div>
+
+            <div id="data-block" class="data-grid">
+                <div class="data-card"><div class="data-label">Protocol Parent</div><div class="data-value">Behavioral Systems Consulting™</div></div>
+                <div class="data-card emerald-accent"><div class="data-label">Active Module</div><div class="data-value">Meridian Protocol™ Integration</div></div>
+                <div class="data-card"><div class="data-label">Comms Line</div><div class="data-value"><a href="tel:+19072302975">907-230-2975</a></div></div>
+                <div class="data-card emerald-accent"><div class="data-label">Secure Relay</div><div class="data-value"><a href="mailto:Cartwright.Johnny@hotmail.com">Email Architect</a></div></div>
+            </div>
+
+            <div id="social-label" class="social-label animate-respiratory">// NETWORK ENTRY PORTS //</div>
+            <div id="social-grid" class="social-grid">
+                <a href="#" class="social-link" target="_blank"><i data-lucide="linkedin" style="width:16px;"></i> LinkedIn</a>
+                <a href="#" class="social-link" target="_blank"><i data-lucide="instagram" style="width:16px;"></i> Instagram</a>
+            </div>
+        </main>
+
+        <a id="master-cta" href="services.html" class="master-cta">
+            <i data-lucide="cpu"></i> View Services
+        </a>
+    </div>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        const params = new URLSearchParams(window.location.search);
+        const service = params.get("service");
+
+        const intake = document.getElementById("service-intake");
+        const bio = document.getElementById("bio-block");
+        const dataGrid = document.getElementById("data-block");
+        const masterCTA = document.getElementById("master-cta");
+        const socialL = document.getElementById("social-label");
+        const socialG = document.getElementById("social-grid");
+
+        const serviceMap = {
+            "web-design": {
+                title: "Web Design Request",
+                copy: "You selected Web Design. Use the button below to email me directly with your current website and goals.",
+                primaryHref: "mailto:Cartwright.Johnny@hotmail.com?subject=Web%20Design%20Request"
+            },
+            "custom-calculator": {
+                title: "Custom Tool Request",
+                copy: "You selected Digital Tools. Tell me what you want the tool to measure or automate.",
+                primaryHref: "mailto:Cartwright.Johnny@hotmail.com?subject=Custom%20Tool%20Request"
+            }
+        };
+
+        if (service && serviceMap[service]) {
+            const selected = serviceMap[service];
+            intake.style.display = "block";
+            document.getElementById("service-intake-title").textContent = selected.title;
+            document.getElementById("service-intake-copy").textContent = selected.copy;
+            document.getElementById("service-primary-cta").href = selected.primaryHref;
+
+            // Mathematical dominance: Dim the background info
+            bio.classList.add("content-dimmed");
+            dataGrid.classList.add("content-dimmed");
+            socialL.style.display = "none";
+            socialG.style.display = "none";
+
+            // Master CTA deprioritization
+            masterCTA.innerHTML = '<i data-lucide="arrow-left"></i> Return To Services';
+            masterCTA.classList.add("service-active");
+            
+            if (window.lucide) lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

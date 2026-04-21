@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#010203"> 
+    <title>NEXUS | SYSTEMS COMMAND</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Orbitron:wght@400;900&family=Space+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --cyan: #22d3ee;
+            --emerald: #10b981;
+            --ruby: #ef4444; 
+            --sapphire: #3b82f6;
+            --amethyst: #9333ea;
+            --gold: #fbbf24; 
+            --diamond: #f0f9ff; 
+            --silver: #e2e8f0;
+            
+            --bg-void: #010203;
+            --chip-bg: linear-gradient(135deg, #030508 0%, #070c12 100%);
+            --theme-panel: rgba(10, 20, 40, 0.92);
+            
+            /* Unified Easing Engine */
+            --easing-ui: cubic-bezier(0.25, 0.8, 0.25, 1);
+            --easing-motion: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body, html {
+            background-color: var(--bg-void) !important;
+            color: #ffffff;
+            margin: 0; padding: 0;
+            overflow-x: hidden; overflow-y: auto;
+            width: 100%; height: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none;
+        }
+        
+        /* Scroll lock for full-screen module views */
+        body.module-active { position: fixed; inset: 0; overflow: hidden; height: 100dvh; touch-action: none; }
+
+        #app-container {
+            position: relative; width: 100%; display: flex; flex-direction: column; justify-content: space-between;
+            min-height: max(100dvh, 800px); 
+            overflow-x: hidden; z-index: 10;
+        }
+
+        /* --- BACKGROUND ANIMATIONS --- */
+        @keyframes text-breathe { 0%, 100% { filter: drop-shadow(0 0 4px currentColor); } 50% { filter: drop-shadow(0 0 12px currentColor); } }
+        
+        @keyframes aurora-swirl {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        .aesthetic-background {
+            position: fixed; inset: 0; z-index: -2; pointer-events: none;
+            background-color: var(--bg-void);
+            background-image: 
+                radial-gradient(circle at 15% 30%, rgba(34, 211, 238, 0.07), transparent 50%),
+                radial-gradient(circle at 85% 70%, rgba(240, 249, 255, 0.05), transparent 50%), 
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.04), transparent 50%);
+            background-size: 200% 200%;
+            filter: blur(25px);
+            animation: aurora-swirl 30s ease-in-out infinite; 
+        }
+
+        @keyframes cosmic-drift {
+            from { transform: translate(0, 0); }
+            to { transform: translate(15%, 15%); }
+        }
+
+        .cosmic-stars {
+            position: fixed; inset: -50%; z-index: -1; opacity: 0.25; pointer-events: none;
+            background-image: 
+                radial-gradient(1px 1px at 10% 10%, #fff, transparent), 
+                radial-gradient(1px 1px at 30% 40%, rgba(34, 211, 238, 0.8), transparent), 
+                radial-gradient(1.5px 1.5px at 60% 20%, #fff, transparent), 
+                radial-gradient(1px 1px at 80% 80%, rgba(240, 249, 255, 0.6), transparent), 
+                radial-gradient(1px 1px at 90% 30%, #fff, transparent);
+            background-size: 250px 250px; 
+            animation: cosmic-drift 150s linear infinite; 
+        }
+
+        /* --- BRANDING --- */
+        .top-branding { position: relative; text-align: center; z-index: 5; pointer-events: none; width: 100%; padding-top: clamp(20px, 6vh, 60px); }
+        .main-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 10px 0; color: var(--cyan); animation: text-breathe 6.6s infinite ease-in-out; text-shadow: 0 0 15px var(--cyan); }
+        .sub-title { font-size: clamp(0.75rem, 2vw, 1.2rem); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; margin: 0; color: var(--diamond); animation: text-breathe 6.6s infinite ease-in-out; text-shadow: 0 0 10px var(--diamond); }
+        
+        .bottom-branding { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 5; text-align: center; pointer-events: none; width: 100%; padding-bottom: clamp(20px, 4vh, 40px); }
+        .arch-label { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8em; margin-bottom: 12px; color: var(--cyan); animation: text-breathe 6.6s infinite ease-in-out; }
+        .main-title-txt { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.4em; font-style: italic; margin: 0 0 15px 0; color: #fff; animation: text-breathe 6.6s infinite ease-in-out; text-shadow: 0 0 20px #fff, 0 0 30px var(--diamond); }
+        .company-txt { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.5em; text-transform: uppercase; color: var(--diamond); animation: text-breathe 6.6s infinite ease-in-out; }
+
+        /* --- CLASS-BASED STATE ENGINE --- */
+        .sys-reveal { opacity: 0; transition: opacity 0.8s var(--easing-motion); }
+        .sys-visible { opacity: 1 !important; }
+
+        /* MOTHERBOARD BASE */
+        .motherboard { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 50; }
+
+        /* --- DETERMINISTIC BEAM ENGINE --- */
+        .load-line-l, .load-line-r { position: absolute; top: 50%; height: 2px; z-index: 20; width: 0%; opacity: 0; transition: width 0.5s var(--easing-motion), opacity 0.3s ease; }
+        .load-line-l { left: 0; background: linear-gradient(to right, transparent 0%, rgba(34,211,238,0.5) 60%, var(--cyan) 95%, #ffffff 100%); box-shadow: 2px 0 10px rgba(34,211,238,0.6); }
+        .load-line-r { right: 0; background: linear-gradient(to left, transparent 0%, rgba(34,211,238,0.5) 60%, var(--cyan) 95%, #ffffff 100%); box-shadow: -2px 0 10px rgba(34,211,238,0.6); }
+        
+        .collision-flash { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; margin-top: -1px; margin-left: -2px; border-radius: 50%; background: #fff; box-shadow: 0 0 40px 10px #fff; z-index: 25; opacity: 0; transform: scale(0.5); transition: opacity 0.1s ease, transform 0.1s ease; }
+        
+        .line-fire { opacity: 1 !important; width: 50% !important; }
+        .line-fade { opacity: 0 !important; }
+        .flash-fire { opacity: 1 !important; transform: scale(1.5) !important; box-shadow: 0 0 60px 20px #fff; }
+
+        /* --- CYBER PCB BUNDLED CORDS --- */
+        .wiring-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+        .desktop-wires { display: block; } .mobile-wires { display: none; }
+        
+        .data-trace { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 8px; opacity: 0.8;}
+        
+        .trace-cyan { stroke: var(--cyan); filter: drop-shadow(0 0 4px var(--cyan)) url(#wireBundle); }
+        .trace-ruby { stroke: var(--ruby); filter: drop-shadow(0 0 4px var(--ruby)) url(#wireBundle); } 
+        .trace-emerald { stroke: var(--emerald); filter: drop-shadow(0 0 4px var(--emerald)) url(#wireBundle); }
+        .trace-amethyst { stroke: var(--amethyst); filter: drop-shadow(0 0 4px var(--amethyst)) url(#wireBundle); }
+        .trace-sapphire { stroke: var(--sapphire); filter: drop-shadow(0 0 4px var(--sapphire)) url(#wireBundle); }
+        .trace-gold { stroke: var(--gold); filter: drop-shadow(0 0 4px var(--gold)) url(#wireBundle); }
+        .trace-diamond { stroke: var(--diamond); filter: drop-shadow(0 0 4px var(--diamond)) url(#wireBundle); }
+
+        .solder-point { fill: #000; stroke-width: 2px; z-index: 16; }
+        .solder-cyan { stroke: var(--cyan); filter: drop-shadow(0 0 4px var(--cyan)); animation: text-breathe 4s infinite alternate; }
+        .solder-ruby { stroke: var(--ruby); filter: drop-shadow(0 0 4px var(--ruby)); animation: text-breathe 4s infinite alternate; }
+        .solder-emerald { stroke: var(--emerald); filter: drop-shadow(0 0 4px var(--emerald)); animation: text-breathe 4s infinite alternate; }
+        .solder-amethyst { stroke: var(--amethyst); filter: drop-shadow(0 0 4px var(--amethyst)); animation: text-breathe 4s infinite alternate; }
+        .solder-sapphire { stroke: var(--sapphire); filter: drop-shadow(0 0 4px var(--sapphire)); animation: text-breathe 4s infinite alternate; }
+        .solder-gold { stroke: var(--gold); filter: drop-shadow(0 0 4px var(--gold)); animation: text-breathe 4s infinite alternate; }
+        .solder-diamond { stroke: var(--diamond); filter: drop-shadow(0 0 6px var(--diamond)); animation: text-breathe 4s infinite alternate; }
+
+        /* --- MAIN NEXUS 3D CORE --- */
+        .absolute-eye-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 140px; height: 140px; border-radius: 50%; z-index: 4000; background: transparent; border: none; outline: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: transform 0.3s var(--easing-ui); }
+        body.system-active .absolute-eye-btn { pointer-events: none; } /* Disable core button post-activation */
+
+        @keyframes main-brain-alive { 
+            0%, 100% { filter: drop-shadow(0 0 25px rgba(59,130,246,0.6)) drop-shadow(0 0 10px rgba(34,211,238,0.4)); transform: translate(-50%, -50%) scale(0.97); } 
+            50% { filter: drop-shadow(0 0 10px rgba(59,130,246,0.4)) drop-shadow(0 0 30px rgba(34,211,238,0.8)); transform: translate(-50%, -50%) scale(1.03); } 
+        }
+        @keyframes main-orb-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .main-brain-socket { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; pointer-events: none; width: 130px; height: 130px; border-radius: 50%; transform: translate(-50%, -50%); animation: main-brain-alive 6.6s infinite ease-in-out; }
+        .main-brain-core { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; pointer-events: none; overflow: hidden; }
+        
+        .main-brain-orb { position: absolute; width: 150%; height: 150%; border-radius: 50%; background: conic-gradient(from 0deg, var(--bg-void), var(--sapphire), var(--cyan), var(--sapphire), var(--bg-void)); mix-blend-mode: screen; pointer-events: none; animation: main-orb-spin 8s linear infinite; }
+        .main-brain-core::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.9) 5%, transparent 35%, rgba(5,8,12,0.95) 70%); }
+        
+        .main-diamond-core-3d { position: absolute; z-index: 40; width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; pointer-events: none; transform-style: preserve-3d; }
+        .main-gem-spin-container { position: absolute; width: 100%; height: 100%; transform-style: preserve-3d; animation: spin-3d 12s linear infinite; pointer-events: none; }
+        .main-gem-plane { position: absolute; width: 100%; height: 100%; transform-style: preserve-3d; pointer-events: none; border-radius: 50%;}
+        
+        .main-plane-1 { transform: rotateX(60deg) rotateZ(45deg); border: 2px dashed var(--cyan); background: rgba(34, 211, 238, 0.15); box-shadow: 0 0 10px rgba(34, 211, 238, 0.5); }
+        .main-plane-2 { transform: rotateY(60deg) rotateZ(45deg); border: 2px dashed var(--sapphire); background: rgba(59, 130, 246, 0.15); box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        .main-plane-3 { transform: rotateX(90deg) rotateY(45deg); border: 2px dashed #fff; background: rgba(255, 255, 255, 0.1); opacity: 0.6; }
+        .main-center-gem { position: absolute; width: 14px; height: 14px; transform: rotate(45deg); z-index: 50; pointer-events: none; animation: main-pulse-gem 3.3s infinite ease-in-out; border: 1px solid #fff;}
+
+        @keyframes spin-3d { 0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); } }
+        @keyframes main-pulse-gem { 
+            0%, 100% { transform: rotate(45deg) scale(0.8); background: #e0f2fe; box-shadow: 0 0 15px #fff, 0 0 25px var(--cyan); } 
+            50% { transform: rotate(45deg) scale(1.3); background: #ffffff; box-shadow: 0 0 25px #fff, 0 0 40px var(--sapphire), 0 0 60px var(--cyan); } 
+        }
+
+        /* --- HIGH-TECH MICROCHIP NODES --- */
+        .chip-bay { position: absolute; width: 240px; height: 80px; z-index: 1000; transform: translate(-50%, -50%); pointer-events: none; }
+        body.system-active .chip-bay { pointer-events: auto; } /* System Active Gating */
+
+        .chip { 
+            display: flex; align-items: center; width: 100%; height: 100%; 
+            background: var(--chip-bg); border-radius: 8px; 
+            padding: 0 20px; box-sizing: border-box; text-decoration: none; 
+            position: relative; overflow: hidden;
+            transition: all 0.3s var(--easing-ui); backdrop-filter: blur(10px); 
+            border: 2px solid transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Unified UI Hover Lift */
+        .sys-btn:hover, .chip:hover { transform: translateY(-1px) !important; }
+
+        .chip::after { content: ''; position: absolute; top: 10px; bottom: 10px; right: -4px; width: 6px; opacity: 0.5; transition: 0.3s var(--easing-ui); pointer-events: none;}
+        .chip .left-pins { position: absolute; top: 10px; bottom: 10px; left: -4px; width: 6px; opacity: 0.5; transition: 0.3s var(--easing-ui); pointer-events: none;}
+
+        .chip-icon { width: 32px; height: 32px; margin-right: 15px; display: flex; align-items: center; justify-content: center; transition: 0.3s var(--easing-ui); position: relative; z-index: 10; pointer-events: none;}
+        .icon-flip { transform: scaleX(-1); }
+        .chip-info { display: flex; flex-direction: column; position: relative; z-index: 10; pointer-events: none;}
+        .chip-title { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; transition: 0.3s var(--easing-ui); }
+        .chip-title-lg { font-size: 13px; }
+        .chip-status { font-family: 'Space Mono', monospace; font-size: 7px; letter-spacing: 0.2em; text-transform: uppercase; margin-top: 4px; transition: 0.3s var(--easing-ui); }
+        
+        /* Node Color Variants (Isolated from transform overrides) */
+        .node-diamond .chip-icon, .node-diamond .chip-title { color: var(--diamond); filter: drop-shadow(0 0 5px var(--diamond)); }
+        .node-diamond .chip-status { color: rgba(240, 249, 255, 0.7); }
+        .node-diamond { border: 2px solid rgba(240, 249, 255, 0.5); box-shadow: inset 0 0 15px rgba(240, 249, 255, 0.15), 0 0 15px rgba(240, 249, 255, 0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-diamond .left-pins, .node-diamond::after { background-image: repeating-linear-gradient(to bottom, var(--diamond) 0, var(--diamond) 3px, transparent 3px, transparent 8px); opacity: 0.8; filter: drop-shadow(0 0 2px var(--diamond)); }
+        .node-diamond:hover { border-color: #fff; box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.4), 0 0 30px rgba(255, 255, 255, 0.7); }
+        .node-diamond:hover::after, .node-diamond:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 6px #fff); }
+
+        .node-emerald .chip-icon, .node-emerald .chip-title { color: var(--emerald); filter: drop-shadow(0 0 5px var(--emerald)); }
+        .node-emerald .chip-status { color: rgba(16,185,129,0.7); }
+        .node-emerald { border: 2px solid rgba(16,185,129,0.6); box-shadow: inset 0 0 15px rgba(16,185,129,0.15), 0 0 15px rgba(16,185,129,0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-emerald .left-pins, .node-emerald::after { background-image: repeating-linear-gradient(to bottom, var(--emerald) 0, var(--emerald) 3px, transparent 3px, transparent 8px); opacity: 0.6; filter: drop-shadow(0 0 2px var(--emerald)); }
+        .node-emerald:hover { border-color: var(--emerald); box-shadow: inset 0 0 30px rgba(16,185,129,0.3), 0 0 30px rgba(16,185,129,0.6); }
+        .node-emerald:hover::after, .node-emerald:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 4px var(--emerald)); }
+
+        .node-ruby .chip-icon, .node-ruby .chip-title { color: var(--ruby); filter: drop-shadow(0 0 5px var(--ruby)); }
+        .node-ruby .chip-status { color: rgba(239,68,68,0.7); }
+        .node-ruby { border: 2px solid rgba(239,68,68,0.6); box-shadow: inset 0 0 15px rgba(239,68,68,0.15), 0 0 15px rgba(239,68,68,0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-ruby .left-pins, .node-ruby::after { background-image: repeating-linear-gradient(to bottom, var(--ruby) 0, var(--ruby) 3px, transparent 3px, transparent 8px); opacity: 0.6; filter: drop-shadow(0 0 2px var(--ruby)); }
+        .node-ruby:hover { border-color: var(--ruby); box-shadow: inset 0 0 30px rgba(239,68,68,0.3), 0 0 30px rgba(239,68,68,0.6); }
+        .node-ruby:hover::after, .node-ruby:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 4px var(--ruby)); }
+
+        .node-amethyst .chip-icon, .node-amethyst .chip-title { color: var(--amethyst); filter: drop-shadow(0 0 5px var(--amethyst)); }
+        .node-amethyst .chip-status { color: rgba(147,51,234,0.7); }
+        .node-amethyst { border: 2px solid rgba(147,51,234,0.6); box-shadow: inset 0 0 15px rgba(147,51,234,0.15), 0 0 15px rgba(147,51,234,0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-amethyst .left-pins, .node-amethyst::after { background-image: repeating-linear-gradient(to bottom, var(--amethyst) 0, var(--amethyst) 3px, transparent 3px, transparent 8px); opacity: 0.6; filter: drop-shadow(0 0 2px var(--amethyst)); }
+        .node-amethyst:hover { border-color: var(--amethyst); box-shadow: inset 0 0 30px rgba(147,51,234,0.3), 0 0 30px rgba(147,51,234,0.6); }
+        .node-amethyst:hover::after, .node-amethyst:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 4px var(--amethyst)); }
+
+        .node-sapphire .chip-icon, .node-sapphire .chip-title { color: var(--sapphire); filter: drop-shadow(0 0 5px var(--sapphire)); }
+        .node-sapphire .chip-status { color: rgba(59,130,246,0.7); }
+        .node-sapphire { border: 2px solid rgba(59,130,246,0.6); box-shadow: inset 0 0 15px rgba(59,130,246,0.15), 0 0 15px rgba(59,130,246,0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-sapphire .left-pins, .node-sapphire::after { background-image: repeating-linear-gradient(to bottom, var(--sapphire) 0, var(--sapphire) 3px, transparent 3px, transparent 8px); opacity: 0.6; filter: drop-shadow(0 0 2px var(--sapphire)); }
+        .node-sapphire:hover { border-color: var(--sapphire); box-shadow: inset 0 0 30px rgba(59,130,246,0.3), 0 0 30px rgba(59,130,246,0.6); }
+        .node-sapphire:hover::after, .node-sapphire:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 4px var(--sapphire)); }
+
+        .node-gold .chip-icon, .node-gold .chip-title { color: var(--gold); filter: drop-shadow(0 0 5px var(--gold)); }
+        .node-gold .chip-status { color: rgba(251,191,36,0.7); }
+        .node-gold { border: 2px solid rgba(251,191,36,0.6); box-shadow: inset 0 0 15px rgba(251,191,36,0.15), 0 0 15px rgba(251,191,36,0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-gold .left-pins, .node-gold::after { background-image: repeating-linear-gradient(to bottom, var(--gold) 0, var(--gold) 3px, transparent 3px, transparent 8px); opacity: 0.6; filter: drop-shadow(0 0 2px var(--gold)); }
+        .node-gold:hover { border-color: var(--gold); box-shadow: inset 0 0 30px rgba(251,191,36,0.3), 0 0 30px rgba(251,191,36,0.6); }
+        .node-gold:hover::after, .node-gold:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 4px var(--gold)); }
+
+        .node-cyan .chip-icon, .node-cyan .chip-title { color: var(--cyan); filter: drop-shadow(0 0 5px var(--cyan)); }
+        .node-cyan .chip-status { color: rgba(34,211,238,0.7); }
+        .node-cyan { border: 2px solid rgba(34,211,238,0.6); box-shadow: inset 0 0 15px rgba(34,211,238,0.15), 0 0 15px rgba(34,211,238,0.3), 0 8px 25px rgba(0,0,0,0.8); }
+        .node-cyan .left-pins, .node-cyan::after { background-image: repeating-linear-gradient(to bottom, var(--cyan) 0, var(--cyan) 3px, transparent 3px, transparent 8px); opacity: 0.6; filter: drop-shadow(0 0 2px var(--cyan)); }
+        .node-cyan:hover { border-color: #fff; box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.4), 0 0 30px rgba(255, 255, 255, 0.7); }
+        .node-cyan:hover::after, .node-cyan:hover .left-pins { opacity: 1; filter: drop-shadow(0 0 6px #fff); }
+
+        /* ADJUSTED PC POSITIONS FOR NODES */
+        .bay-tools { top: 22%; left: 50%; width: 220px; height: 70px;} 
+        .bay-chronos { top: 35%; left: 20%; }
+        .bay-sentinel { top: 35%; left: 80%; }
+        .bay-egress { top: 55%; left: 20%; } 
+        .bay-vault { top: 55%; left: 80%; }  
+        
+        .bay-contact { top: 75%; left: 25%; width: 200px; height: 65px; } 
+        .bay-legal { top: 75%; left: 75%; width: 200px; height: 65px; } 
+
+        /* RE-ENGINEERED MOBILE LAYOUT */
+        @media (max-width: 768px) {
+            #app-container { min-height: 100dvh; display: flex; flex-direction: column; } 
+            
+            /* Allow motherboard to grow naturally on mobile, safe areas applied */
+            .motherboard { 
+                position: relative; 
+                inset: auto; 
+                flex-direction: column; 
+                padding: 180px 20px calc(40px + env(safe-area-inset-bottom)) 20px; 
+                gap: 20px; 
+                height: auto; 
+                min-height: auto; 
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            /* Stack nodes vertically, remove absolute positioning entirely */
+            .chip-bay { 
+                position: relative !important; 
+                top: auto !important; 
+                left: auto !important; 
+                transform: none !important; 
+                width: 100% !important; 
+                max-width: 320px; 
+                margin: 0 auto; 
+            }
+
+            /* Pin core reliably at top of motherboard space */
+            .main-brain-socket, .absolute-eye-btn { 
+                position: absolute !important; 
+                top: 80px !important; 
+                left: 50% !important; 
+                transform: translate(-50%, -50%) !important; 
+            }
+
+            .desktop-wires, .mobile-wires { display: none !important; }
+        }
+
+        /* --- SCROLLABLE CONTAINER LOGIC --- */
+        .scrolling-wrapper {
+            flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; 
+            padding: 20px; width: 100%; height: 100%;
+            -webkit-overflow-scrolling: touch; box-sizing: border-box;
+        }
+        .scrolling-wrapper::-webkit-scrollbar { width: 6px; }
+        .scrolling-wrapper::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        .scrolling-wrapper::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 10px; }
+        
+        .scroll-spacer { height: max(120px, 15vh); width: 100%; display: block; flex-shrink: 0; pointer-events: none; }
+
+        /* --- Full Screen View Classes (Shared styles) --- */
+        .fullscreen-view {
+            position: fixed; inset: 0; 
+            width: 100%; height: 100dvh;
+            background: rgba(1, 2, 3, 0.98);
+            z-index: 5000;
+            display: flex; flex-direction: column; align-items: center;
+            transition: 0.5s var(--easing-ui);
+            transform: scale(1.1); opacity: 0; pointer-events: none; visibility: hidden;
+        }
+        .fullscreen-view.active { transform: scale(1); opacity: 1; pointer-events: auto; visibility: visible; }
+
+        .module-base {
+            flex: 1; min-height: 0; width: 95%; max-width: 600px;
+            background: var(--theme-panel); border: 1px solid rgba(240, 249, 255, 0.4);
+            border-radius: 20px 20px 0 0; border-bottom: none;
+            display: flex; flex-direction: column;
+            box-shadow: 0 -10px 40px rgba(240, 249, 255, 0.2); backdrop-filter: blur(12px);
+        }
+
+        /* --- UI OVERLAYS & STATE CLASSES --- */
+        #activation-overlay { position: fixed; inset: 0; background: rgba(1,2,3,0.85); backdrop-filter: blur(10px); z-index: 3000; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; transition: opacity 0.6s var(--easing-motion), visibility 0.6s; }
+        #activation-overlay.fade-out { opacity: 0; pointer-events: none; visibility: hidden; }
+        .overlay-title { font-family: 'Orbitron', sans-serif; letter-spacing: 0.2em; font-size: 0.9rem; color: var(--cyan); margin-bottom: 20px; text-transform: uppercase; }
+        .overlay-subtitle { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--silver); letter-spacing: 0.15em; margin-bottom: 30px; }
+        
+        .sys-btn { background: transparent; font-family: 'Orbitron', sans-serif; cursor: pointer; outline: none; transition: all 0.3s var(--easing-ui); }
+        .btn-activate { padding: 12px 28px; border-radius: 6px; border: 1px solid var(--cyan); color: var(--cyan); font-size: 0.65rem; letter-spacing: 0.2em; }
+        .btn-activate:hover { background: rgba(34, 211, 238, 0.1); box-shadow: 0 0 15px rgba(34,211,238,0.4); }
+        .btn-cancel { padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.5); color: var(--ruby); font-size: 0.62rem; letter-spacing: 0.16em; }
+        .btn-cancel:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--ruby); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+        .btn-save { padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(34,211,238,0.7); color: var(--cyan); font-size: 0.62rem; letter-spacing: 0.16em; }
+        .btn-save:hover { background: rgba(34, 211, 238, 0.1); border-color: var(--cyan); box-shadow: 0 0 10px rgba(34, 211, 238, 0.3); }
+
+        .sys-status-text { position: absolute; top: calc(50% + 100px); left: 50%; transform: translateX(-50%); font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--silver); text-align: center; width: 100%; opacity: 0; transition: opacity 0.4s var(--easing-motion); }
+        .res-panel { position: absolute; top: calc(50% + 132px); left: 50%; transform: translateX(-50%); width: min(90vw, 420px); text-align: center; opacity: 0; transition: opacity 0.6s var(--easing-motion); pointer-events: none; }
+        .active-state { opacity: 1 !important; pointer-events: auto !important; }
+        
+        .res-val { font-family: 'Orbitron', sans-serif; font-size: clamp(1.2rem, 3vw, 2rem); letter-spacing: 0.08em; color: #ffffff; text-shadow: 0 0 14px rgba(255,255,255,0.35), 0 0 24px rgba(34,211,238,0.25); margin-bottom: 8px; }
+        .res-label { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
+        .res-context { font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; color: rgba(226,232,240,0.78); line-height: 1.6; }
+
+        #diagnostic-modal { display: none; position: fixed; inset: 0; background: rgba(1,2,3,0.94); backdrop-filter: blur(12px); z-index: 6500; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.3s ease; }
+        #diagnostic-modal.modal-active { display: flex; }
+        .modal-panel { width: min(92vw, 460px); background: rgba(5,8,12,0.88); border: 1px solid rgba(34,211,238,0.35); border-radius: 16px; padding: 28px 22px; box-shadow: 0 0 40px rgba(34,211,238,0.12); text-align: center; }
+        .modal-label { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 18px; }
+        .modal-prompt { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--silver); line-height: 1.6; margin-bottom: 18px; }
+        .modal-input { width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); border: 1px solid rgba(34,211,238,0.45); border-radius: 10px; color: #fff; font-family: 'Space Mono', monospace; font-size: 1.2rem; text-align: center; padding: 14px 12px; outline: none; margin-bottom: 18px; transition: border-color 0.3s ease; }
+        .modal-input:focus { border-color: var(--cyan); }
+        .modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+        /* --- Legal / Privacy Protocol View (HARDENED) --- */
+        .legal-base { 
+            border-color: rgba(34, 211, 238, 0.3); 
+            box-shadow: 0 -10px 40px rgba(34, 211, 238, 0.1); 
+            max-width: 800px; 
+            background: linear-gradient(180deg, rgba(10, 20, 40, 0.95) 0%, rgba(5, 10, 20, 0.98) 100%);
+        }
+        
+        .module-header { padding-top: clamp(40px, 6vh, 60px); padding-bottom: 20px; }
+        .module-title { text-shadow: 0 0 15px rgba(34, 211, 238, 0.5); color: var(--cyan); font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(1.2rem, 4vw, 1.8rem); text-transform: uppercase; letter-spacing: 0.15em; margin: 0; text-align: center; }
+
+        .legal-content { padding: 0 24px 24px 24px; }
+        
+        .protocol-meta { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--emerald); letter-spacing: 0.2em; text-align: center; margin-bottom: 30px; text-transform: uppercase; display: flex; justify-content: center; align-items: center; gap: 10px; opacity: 0.8;}
+        .protocol-meta::before, .protocol-meta::after { content: ''; height: 1px; width: 30px; background: rgba(16, 185, 129, 0.5); }
+
+        .protocol-section { background: rgba(3, 5, 8, 0.6); border: 1px solid rgba(34, 211, 238, 0.15); border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+        
+        .protocol-heading { display: flex; align-items: center; color: var(--cyan); font-family: 'Orbitron', sans-serif; font-size: 1rem; letter-spacing: 0.15em; border-bottom: 1px solid rgba(34, 211, 238, 0.2); padding-bottom: 12px; margin-top: 0; margin-bottom: 20px; text-transform: uppercase; }
+        .protocol-heading::before { content: '>'; margin-right: 12px; color: var(--sapphire); font-weight: 900; font-family: 'Space Mono', monospace; }
+
+        .legal-content p { font-size: 0.9rem; line-height: 1.7; color: rgba(226, 232, 240, 0.85); margin-top: 0; margin-bottom: 16px; }
+        
+        .legal-content ol { padding-left: 0; margin-top: 0; margin-bottom: 0; list-style: none; counter-reset: protocol-counter; }
+        .legal-content li { font-size: 0.9rem; line-height: 1.7; color: rgba(226, 232, 240, 0.85); margin-bottom: 18px; position: relative; padding-left: 35px; }
+        .legal-content li::before { counter-increment: protocol-counter; content: "0" counter(protocol-counter) "."; position: absolute; left: 0; top: 0; font-family: 'Space Mono', monospace; color: var(--sapphire); font-size: 0.75rem; letter-spacing: 0.1em; line-height: 2; }
+        .legal-content li:last-child { margin-bottom: 0; }
+
+        .legal-content strong { color: var(--diamond); font-weight: 700; text-shadow: 0 0 10px rgba(240, 249, 255, 0.2); font-family: 'Inter', sans-serif; }
+        .highlight-term { color: var(--cyan); font-family: 'Space Mono', monospace; font-size: 0.85rem; letter-spacing: 0.05em; padding: 2px 6px; background: rgba(34, 211, 238, 0.08); border-radius: 4px; border: 1px solid rgba(34, 211, 238, 0.2); white-space: nowrap; }
+
+        .legal-disclaimer { border-top: 1px dashed rgba(240, 249, 255, 0.2); padding-top: 20px; margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: rgba(240, 249, 255, 0.5); text-align: center; line-height: 1.6; letter-spacing: 0.05em; }
+
+        .module-close-btn { 
+            position: absolute; top: 20px; left: 20px; z-index: 505;
+            background: rgba(1, 2, 3, 0.8); border: 1px solid var(--cyan); color: var(--cyan); 
+            padding: 10px 16px; border-radius: 6px; font-family: 'Space Mono', monospace; font-size: 0.65rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.15em; cursor: pointer; box-shadow: 0 0 15px rgba(34, 211, 238, 0.15); transition: all 0.3s var(--easing-ui); backdrop-filter: blur(5px);
+        }
+        .module-close-btn:hover { background: rgba(34, 211, 238, 0.15); color: #fff; box-shadow: 0 0 25px rgba(34, 211, 238, 0.4); border-color: #fff; transform: translateY(-1px) !important; }
+
+    </style>
+</head>
+<body>
+    <div class="aesthetic-background"></div>
+    <div class="cosmic-stars"></div>
+    
+    <div id="app-container">
+
+        <div id="activation-overlay">
+            <div class="overlay-title">Meridian Diagnostic Engine</div>
+            <div class="overlay-subtitle">Initialize System Scan</div>
+            <button class="sys-btn btn-activate" onclick="activateSystem()">ACTIVATE</button>
+        </div>
+
+        <header class="top-branding sys-reveal">
+            <h1 class="main-title">NEXUS COMMAND CENTER</h1>
+            <h2 class="sub-title">Automated Systems Synchronization</h2>
+        </header>
+        
+        <main class="motherboard">
+            <div class="load-line-l"></div><div class="load-line-r"></div><div class="collision-flash"></div>
+            
+            <svg class="wiring-layer desktop-wires sys-reveal" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                    <filter id="wireBundle" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" result="noise"/>
+                        <feColorMatrix in="noise" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.5 0" result="fadedNoise"/>
+                        <feComposite in="SourceGraphic" in2="fadedNoise" operator="out" result="composite"/>
+                        <feGaussianBlur in="composite" stdDeviation="0.5" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+                
+                <polyline points="49.9,22 50,50" class="data-trace trace-diamond" vector-effect="non-scaling-stroke" />
+                <polyline points="50,50 20,50 20,35" class="data-trace trace-amethyst" vector-effect="non-scaling-stroke" />
+                <polyline points="50,50 80,50 80,35" class="data-trace trace-ruby" vector-effect="non-scaling-stroke" /> 
+                <polyline points="50,50 20,50 20,55" class="data-trace trace-emerald" vector-effect="non-scaling-stroke" />
+                <polyline points="50,50 80,50 80,55" class="data-trace trace-gold" vector-effect="non-scaling-stroke" />
+                <polyline points="50,50 30,50 30,75" class="data-trace trace-sapphire" vector-effect="non-scaling-stroke" />
+                <polyline points="50,50 70,50 70,75" class="data-trace trace-cyan" vector-effect="non-scaling-stroke" />
+                
+                <circle cx="50" cy="50" r="2" fill="#fff" filter="drop-shadow(0 0 5px #fff)" />
+                
+                <circle cx="49.9" cy="22" r="1.5" class="solder-point solder-diamond" vector-effect="non-scaling-stroke" />
+                <circle cx="20" cy="35" r="1.5" class="solder-point solder-amethyst" vector-effect="non-scaling-stroke" />
+                <circle cx="80" cy="35" r="1.5" class="solder-point solder-ruby" vector-effect="non-scaling-stroke" />
+                <circle cx="20" cy="55" r="1.5" class="solder-point solder-emerald" vector-effect="non-scaling-stroke" />
+                <circle cx="80" cy="55" r="1.5" class="solder-point solder-gold" vector-effect="non-scaling-stroke" />
+                <circle cx="30" cy="75" r="1.5" class="solder-point solder-sapphire" vector-effect="non-scaling-stroke" />
+                <circle cx="70" cy="75" r="1.5" class="solder-point solder-cyan" vector-effect="non-scaling-stroke" />
+            </svg>
+
+            <svg class="wiring-layer mobile-wires sys-reveal" viewBox="0 0 100 110" preserveAspectRatio="none">
+                <polyline points="50,20 49.9,53" class="data-trace trace-diamond" vector-effect="non-scaling-stroke" />
+                <polyline points="50,31 49.9,53" class="data-trace trace-amethyst" vector-effect="non-scaling-stroke" />
+                <polyline points="50,42 49.9,53" class="data-trace trace-ruby" vector-effect="non-scaling-stroke" />
+                <polyline points="50,64 49.9,53" class="data-trace trace-emerald" vector-effect="non-scaling-stroke" />
+                <polyline points="50,75 49.9,53" class="data-trace trace-gold" vector-effect="non-scaling-stroke" />
+                <polyline points="50,86 49.9,53" class="data-trace trace-sapphire" vector-effect="non-scaling-stroke" />
+                <polyline points="50,97 49.9,53" class="data-trace trace-cyan" vector-effect="non-scaling-stroke" />
+            </svg>
+            
+            <button class="absolute-eye-btn sys-reveal" onclick="activateSystem()"></button>
+            <div class="main-brain-socket sys-reveal">
+                <div class="main-brain-core">
+                    <div class="main-brain-orb"></div>
+                    <div class="main-diamond-core-3d">
+                        <div class="main-gem-spin-container">
+                            <div class="main-gem-plane main-plane-1"></div>
+                            <div class="main-gem-plane main-plane-2"></div>
+                            <div class="main-gem-plane main-plane-3"></div>
+                        </div>
+                        <div class="main-center-gem"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="system-status" class="sys-status-text">Analyzing System...</div>
+            
+            <div id="diagnostic-result" class="res-panel">
+              <div id="result-primary" class="res-val">$0</div>
+              <div id="result-secondary" class="res-label">Projected Recoverable Revenue</div>
+              <div id="result-tertiary" class="res-context">Map lead intake, response speed, close rate, and breakpoints to generate recovery output.</div>
+            </div>
+
+            <div class="chip-bay bay-tools sys-reveal">
+                <a onclick="openDiagnosticModal('leads')" class="chip node-diamond">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    <div class="chip-info">
+                        <span class="chip-title chip-title-lg">Lead Intake</span>
+                        <span class="chip-status">Monthly Volume</span>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="chip-bay bay-chronos sys-reveal">
+                <a onclick="openDiagnosticModal('responseTime')" class="chip node-amethyst">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <div class="chip-info"><span class="chip-title">Response Latency</span><span class="chip-status">Speed Audit</span></div>
+                </a>
+            </div>
+            
+            <div class="chip-bay bay-sentinel sys-reveal">
+                <a onclick="openDiagnosticModal('closeRate')" class="chip node-ruby">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <div class="chip-info"><span class="chip-title">Close Rate</span><span class="chip-status">Conversion Audit</span></div>
+                </a>
+            </div>
+            
+            <div class="chip-bay bay-egress sys-reveal">
+                <a onclick="openDiagnosticModal('breakpoints')" class="chip node-emerald">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon icon-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <div class="chip-info"><span class="chip-title">Breakpoints</span><span class="chip-status">Leakage Map</span></div>
+                </a>
+            </div>
+            
+            <div class="chip-bay bay-vault sys-reveal">
+                <a onclick="runRecoveryEngine()" class="chip node-gold">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <div class="chip-info"><span class="chip-title">Recovery Engine</span><span class="chip-status">Projected Recapture</span></div>
+                </a>
+            </div>
+            
+            <div class="chip-bay bay-contact sys-reveal">
+                <a href="chronos.html" class="chip node-sapphire">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <div class="chip-info"><span class="chip-title">Deploy System</span><span class="chip-status">Book Consultation</span></div>
+                </a>
+            </div>
+
+            <div class="chip-bay bay-legal sys-reveal">
+                <a onclick="openModule('legal')" class="chip node-cyan">
+                    <div class="left-pins"></div>
+                    <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <div class="chip-info"><span class="chip-title">Legal Protocol</span><span class="chip-status">View Documents</span></div>
+                </a>
+            </div>
+            
+        </main>
+        
+        <footer class="bottom-branding sys-reveal">
+            <div class="arch-label">SYSTEMS ARCHITECT</div>
+            <h1 class="main-title-txt">The Meridian Protocol™</h1>
+            <div class="company-txt">BEHAVIORAL SYSTEMS CONSULTING™ 2026</div>
+        </footer>
+    </div>
+
+    <div id="diagnostic-modal">
+        <div class="modal-panel">
+            <div id="diagnostic-label" class="modal-label">Diagnostic Input</div>
+            <div id="diagnostic-prompt" class="modal-prompt">Enter value</div>
+            <input id="diagnostic-input" class="modal-input" type="number" inputmode="decimal" step="any">
+            <div class="modal-actions">
+                <button class="sys-btn btn-cancel" onclick="closeDiagnosticModal()">CANCEL</button>
+                <button class="sys-btn btn-save" onclick="saveDiagnosticInput()">SAVE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-legal" class="fullscreen-view">
+        <button class="module-close-btn" onclick="closeModule('legal')">Exit Protocol</button>
+        <header class="module-header top-branding">
+            <h1 class="module-title">LEGAL PROTOCOLS</h1>
+        </header>
+        <main class="module-base legal-base">
+            <div class="scrolling-wrapper legal-content">
+                
+                <div class="protocol-meta">STATUS: ACTIVE // CLASSIFICATION: PUBLIC DIRECTIVE</div>
+
+                <section class="protocol-section">
+                    <h2 class="protocol-heading">TERMS OF SERVICE</h2>
+                    <p>Welcome to <strong>Behavioral Systems Consulting™</strong>. By utilizing our Chronos Zenith scheduling system, you agree to comply with and be bound by the following terms of service.</p>
+                    <ol>
+                        <li><strong>Services Provided:</strong> We provide automated scheduling and professional consulting services. By booking an appointment, you agree to provide accurate and current information.</li>
+                        <li><strong>Cancellations & Rescheduling:</strong> We respect your time and ours. If you need to cancel or reschedule, please do so <span class="highlight-term">at least 24 hours in advance</span> using the link provided in your confirmation email.</li>
+                        <li><strong>Limitation of Liability:</strong> Behavioral Systems Consulting™ shall not be held liable for any direct, indirect, incidental, or consequential damages resulting from the use or inability to use our systems or services.</li>
+                        <li><strong>Governing Law & Modifications:</strong> These terms are governed by the laws of the State of Alaska, without regard to conflict-of-law principles. We reserve the right to update these terms at any time, and continued use of our scheduling system constitutes acceptance of those changes.</li>
+                    </ol>
+                </section>
+
+                <section class="protocol-section">
+                    <h2 class="protocol-heading">PRIVACY POLICY</h2>
+                    <p>Your privacy is <span class="highlight-term">strictly protected</span> under our data protocols. This policy outlines how we collect, use, and safeguard your data.</p>
+                    <ol>
+                        <li><strong>Data Collection & Retention:</strong> We collect your name, email address, phone number, and company information strictly for the purpose of fulfilling your service requests and managing appointments. We retain this data only as long as necessary to provide these services.</li>
+                        <li><strong>SMS & Email Communications:</strong> If you explicitly opt-in via our scheduling form, we use your contact data to send automated appointment reminders and relevant updates. Message frequency varies. Standard message and data rates may apply. You can reply <span class="highlight-term">STOP</span> to any SMS message at any time to instantly opt-out, or reply <span class="highlight-term">HELP</span> for assistance.</li>
+                        <li><strong>Third-Party Sharing:</strong> We <span class="highlight-term">do not sell</span>, rent, or lease your personal data to third parties. Data is only processed through secure API gateways (e.g., Make.com, Google Calendar, Twilio) strictly to execute the services you requested.</li>
+                    </ol>
+                </section>
+                
+                <p class="legal-disclaimer">
+                    <strong>Disclaimer:</strong> These policies are provided for general operational transparency and should be reviewed by qualified legal counsel for Alaska-specific and industry-specific compliance.
+                </p>
+
+                <div class="scroll-spacer"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let systemActive = false;
+        let currentDiagnosticField = null;
+        let systemData = {
+          leads: null,
+          responseTime: null,
+          closeRate: null,
+          breakpoints: null,
+          smsLapse: 0,
+          emailLapse: 0,
+          calendarLapse: 0
+        };
+
+        // --- SYNCHRONIZED BOOT ENGINE (Class-Based) ---
+        window.addEventListener('load', () => {
+            const loadLines = document.querySelectorAll('.load-line-l, .load-line-r');
+            const collisionFlash = document.querySelector('.collision-flash');
+            const revealItems = document.querySelectorAll('.sys-reveal');
+
+            // 1. Beam Fire
+            setTimeout(() => {
+                loadLines.forEach(line => line.classList.add('line-fire'));
+            }, 500);
+
+            // 2. Collision & Flash (Synchronized to beam completion: 500ms delay + 500ms transition)
+            setTimeout(() => {
+                collisionFlash.classList.add('flash-fire');
+                loadLines.forEach(line => {
+                    line.classList.remove('line-fire');
+                    line.classList.add('line-fade');
+                });
+
+                // 3. System Reveal
+                setTimeout(() => {
+                    collisionFlash.classList.remove('flash-fire');
+                    revealItems.forEach(el => el.classList.add('sys-visible'));
+                    console.log("%c[Meridian Server] Status: ACTIVE", "color: #10b981; font-weight: bold;");
+                }, 100); 
+
+            }, 1000); 
+        });
+
+        // --- MODULE VIEW CONTROLLERS ---
+        function openModule(moduleName) {
+            document.getElementById('view-' + moduleName).classList.add('active');
+            document.body.classList.add('module-active');
+        }
+
+        function closeModule(moduleName) {
+            document.getElementById('view-' + moduleName).classList.remove('active');
+            document.body.classList.remove('module-active');
+        }
+
+        // Global Block for accidental e/+/- in number inputs
+        document.addEventListener('keydown', function(e) {
+            if (e.target.type === 'number' && ['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
+        });
+
+        // --- DIAGNOSTIC ENGINE ---
+        function updateStatusTextSafely(text) {
+            const status = document.getElementById("system-status");
+            status.classList.remove('active-state');
+            setTimeout(() => {
+                status.innerText = text;
+                status.classList.add('active-state');
+            }, 300); // Wait for CSS opacity fade before swap
+        }
+
+        function runRecoveryEngine() {
+            if (!systemActive) return;
+
+            // Safe gate check against incomplete arrays
+            if (systemData.leads === null || systemData.responseTime === null || 
+                systemData.closeRate === null || systemData.breakpoints === null) {
+                updateStatusTextSafely("Incomplete diagnostic mapping. Awaiting node input...");
+                return;
+            }
+
+            const leads = systemData.leads || 0;
+            const responseTime = Math.max(0, systemData.responseTime || 0);
+            const closeRate = Math.max(0, systemData.closeRate || 0);
+
+            const assumedContractValue = 2500;
+            const potentialRevenue = leads * assumedContractValue * (closeRate / 100);
+
+            // Guard against NaN in logarithm by ensuring value is at least 1 (responseTime + 1)
+            const latencyPenalty = Math.min(0.85, Math.log10(responseTime + 1) * 0.42);
+            
+            const weightedLeakage = (systemData.smsLapse * 0.5) + (systemData.emailLapse * 0.2) + (systemData.calendarLapse * 0.3);
+            const leakageRate = Math.min(0.95, (weightedLeakage / 100) + latencyPenalty);
+            
+            const lostRevenue = potentialRevenue * leakageRate;
+            const recoverableRevenue = lostRevenue * 0.70;
+
+            renderRecoveryOutput({
+                potentialRevenue: potentialRevenue || 0,
+                lostRevenue: lostRevenue || 0,
+                recoverableRevenue: recoverableRevenue || 0,
+                leakageRate: leakageRate || 0,
+                latencyPenalty: latencyPenalty || 0
+            });
+
+            updateStatusTextSafely("Recovery Engine Map Generated...");
+        }
+
+        function renderRecoveryOutput(data) {
+            const resultWrap = document.getElementById("diagnostic-result");
+            document.getElementById("result-primary").innerText = "$" + Math.round(data.recoverableRevenue).toLocaleString();
+            document.getElementById("result-secondary").innerText = "Projected Recoverable Revenue";
+            document.getElementById("result-tertiary").innerText = 
+                "Potential: $" + Math.round(data.potentialRevenue).toLocaleString() + 
+                " // Lost: $" + Math.round(data.lostRevenue).toLocaleString() + 
+                " // Leakage: " + Math.round(data.leakageRate * 100) + "%";
+
+            resultWrap.classList.add('active-state');
+        }
+
+        function openDiagnosticModal(field) {
+            if (!systemActive) return;
+
+            currentDiagnosticField = field;
+            const modal = document.getElementById("diagnostic-modal");
+            const label = document.getElementById("diagnostic-label");
+            const prompt = document.getElementById("diagnostic-prompt");
+            const input = document.getElementById("diagnostic-input");
+
+            input.value = "";
+
+            if (field === "leads") {
+                label.innerText = "Lead Intake";
+                prompt.innerText = "How many inbound leads do you receive per month?";
+            } else if (field === "responseTime") {
+                label.innerText = "Response Latency";
+                prompt.innerText = "Average response time in minutes?";
+            } else if (field === "closeRate") {
+                label.innerText = "Close Rate";
+                prompt.innerText = "What percentage of leads currently close?";
+            } else if (field === "breakpoints") {
+                label.innerText = "Leakage Map";
+                prompt.innerText = "Enter estimated total leakage percentage across missed follow-up, email delay, and calendar breakdowns.";
+            }
+
+            modal.classList.add('modal-active');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeDiagnosticModal() {
+            document.getElementById("diagnostic-modal").classList.remove('modal-active');
+        }
+
+        function saveDiagnosticInput() {
+            const input = document.getElementById("diagnostic-input");
+            const val = Math.max(0, parseFloat(input.value) || 0); // Strictly prevent NaN & negative rendering
+
+            if (currentDiagnosticField === "leads") systemData.leads = val;
+            else if (currentDiagnosticField === "responseTime") systemData.responseTime = val;
+            else if (currentDiagnosticField === "closeRate") systemData.closeRate = val;
+            else if (currentDiagnosticField === "breakpoints") {
+                systemData.breakpoints = val;
+                systemData.smsLapse = val * 0.5;
+                systemData.emailLapse = val * 0.2;
+                systemData.calendarLapse = val * 0.3;
+            }
+
+            closeDiagnosticModal();
+            updateDiagnosticStatus();
+        }
+
+        function updateDiagnosticStatus() {
+            if (systemData.leads !== null && systemData.responseTime === null) {
+                updateStatusTextSafely("Lead volume mapped... awaiting latency input...");
+            } else if (systemData.leads !== null && systemData.responseTime !== null && systemData.closeRate === null) {
+                updateStatusTextSafely("Latency profile mapped... awaiting close-rate input...");
+            } else if (systemData.leads !== null && systemData.responseTime !== null && systemData.closeRate !== null && systemData.breakpoints !== null) {
+                updateStatusTextSafely("Diagnostic nodes complete... run recovery engine...");
+            }
+        }
+        
+        function activateSystem() {
+            systemActive = true;
+            document.body.classList.add('system-active'); // CSS gate activation
+
+            const overlay = document.getElementById("activation-overlay");
+            overlay.classList.add('fade-out');
+
+            startDiagnosticSequence();
+        }
+
+        function startDiagnosticSequence() {
+            updateStatusTextSafely("Analyzing Response Latency...");
+            setTimeout(() => updateStatusTextSafely("Mapping Revenue Leakage..."), 2000);
+            setTimeout(() => updateStatusTextSafely("Select a node to begin system mapping..."), 4000);
+        }
+    </script>
+</body>
+</html>

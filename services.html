@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#010204" />
+  <title>MERIDIAN | Web Design & Digital Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #010204;
+      --text: #f3fbff;
+      --muted: #94a3b8;
+      --cyan: #28d7ff;
+      --orange: #ff6a1a;
+      --yellow: #ffd400;
+      --blue: #4b86ff;
+      --emerald: #2af0a5;
+      --red: #ff2a55;
+      --white: #ffffff;
+      --card-bg-rest: linear-gradient(180deg, rgba(6,10,14,.98), rgba(2,3,5,1));
+      --card-bg-hover: linear-gradient(180deg, rgba(10,16,22,1), rgba(4,6,9,1));
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 12%, rgba(40,215,255,.025), transparent 24%),
+        radial-gradient(circle at 20% 80%, rgba(42,240,165,.015), transparent 26%),
+        radial-gradient(circle at 80% 85%, rgba(75,134,255,.02), transparent 28%),
+        linear-gradient(180deg, #010204 0%, #010306 45%, #010204 100%);
+    }
+
+    .page {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .12;
+      background-image:
+        radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,.6), transparent),
+        radial-gradient(1px 1px at 24% 58%, rgba(40,215,255,.5), transparent),
+        radial-gradient(1px 1px at 72% 20%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1px 1px at 84% 66%, rgba(42,240,165,.4), transparent),
+        radial-gradient(1px 1px at 40% 82%, rgba(255,212,0,.3), transparent);
+      background-size: 220px 220px, 260px 260px, 300px 300px, 240px 240px, 280px 280px;
+      animation: drift 150s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(-140px); }
+    }
+
+    .container {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tron {
+      font-family: 'Orbitron', sans-serif;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 0;
+      background: linear-gradient(180deg, rgba(1,2,4,0.98) 40%, transparent 100%);
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      min-width: 96px;
+      padding: .75rem 1.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(6,12,18,.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(40,215,255,.9);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.05);
+      transition: all .3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-pill:hover {
+      border-color: rgba(40,215,255,.35);
+      background: rgba(10,16,24,.85);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6), inset 0 0 12px rgba(40,215,255,.08);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 0 32px;
+    }
+
+    .beam-wrap {
+      position: relative;
+      width: min(780px, 94vw);
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    .beam-left, .beam-right {
+      position: absolute;
+      top: 50%;
+      height: 1px;
+      width: 48%;
+      transform: translateY(-50%);
+    }
+
+    .beam-left {
+      left: 0;
+      background: linear-gradient(90deg, transparent, rgba(40,215,255,.2), rgba(40,215,255,.9), rgba(255,255,255,.8));
+      box-shadow: 0 0 12px rgba(40,215,255,.3);
+    }
+
+    .beam-right {
+      right: 0;
+      background: linear-gradient(270deg, transparent, rgba(255,255,255,.15), rgba(255,255,255,.8), rgba(40,215,255,.3));
+      box-shadow: 0 0 12px rgba(255,255,255,.2);
+    }
+
+    .orb-shell {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(255,255,255,1) 0%, rgba(171,242,255,.95) 15%, rgba(40,215,255,.55) 45%, rgba(1,2,4,.98) 75%);
+      box-shadow: 0 0 8px rgba(255,255,255,.2), 0 0 28px rgba(40,215,255,.25), 0 0 44px rgba(255,255,255,.05);
+      animation: corePulse 5.2s ease-in-out infinite;
+    }
+
+    .orb-shell::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(40,215,255,.06) 0%, rgba(40,215,255,.01) 45%, transparent 70%);
+      z-index: -1;
+    }
+
+    @keyframes corePulse {
+      0%, 100% { transform: scale(.98); box-shadow: 0 0 8px rgba(255,255,255,.2), 0 0 28px rgba(40,215,255,.25), 0 0 44px rgba(255,255,255,.05); }
+      50% { transform: scale(1.02); box-shadow: 0 0 10px rgba(255,255,255,.25), 0 0 36px rgba(40,215,255,.3), 0 0 54px rgba(255,255,255,.08); }
+    }
+
+    .diamond-stack {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      animation: spinGem 20s linear infinite;
+    }
+
+    @keyframes spinGem {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .gem-plane {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(220,250,255,.8);
+      background: rgba(255,255,255,.02);
+      box-shadow: 0 0 4px rgba(255,255,255,.1), inset 0 0 4px rgba(40,215,255,.1);
+    }
+
+    .gem-1 { transform: rotate(45deg); }
+    .gem-2 { transform: rotate(18deg) scale(.88); }
+    .gem-3 { transform: rotate(70deg) scale(.72); }
+
+    .core-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      transform: translate(-50%,-50%) rotate(45deg);
+      background: #fff;
+      box-shadow: 0 0 6px #fff, 0 0 16px rgba(40,215,255,.9);
+    }
+
+    .hero-title {
+      margin-top: 32px;
+      font-size: clamp(1.8rem, 4vw, 3.4rem);
+      line-height: 1.15;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: .2em;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.9), 0 0 10px rgba(255,255,255,.1), 0 0 20px rgba(40,215,255,.15);
+    }
+
+    .hero-sub {
+      margin-top: 14px;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      line-height: 1.2;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: .16em;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 10px rgba(40,215,255,.15);
+    }
+
+    .hero-copy {
+      max-width: 660px;
+      margin: 24px auto 0;
+      font-size: clamp(1rem, 1.5vw, 1.05rem);
+      line-height: 1.65;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: .015em;
+    }
+
+    /* Trust / Orientation Strip */
+    .trust-strip {
+      width: min(940px, 100%);
+      margin: 48px auto 16px;
+      padding: 32px 24px;
+      background: linear-gradient(180deg, rgba(10,16,22,0.6) 0%, rgba(2,3,5,0.9) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .strip-overline {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .strip-headline {
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.35;
+      max-width: 780px;
+      margin: 0 auto 10px;
+    }
+
+    .strip-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 620px;
+      margin: 0 auto 24px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .chip {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      border-radius: 4px;
+      text-transform: uppercase;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chip:hover {
+      background: rgba(40, 215, 255, 0.05);
+      border-color: rgba(40, 215, 255, 0.3);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .section {
+      padding: 32px 0 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin: 0 auto 48px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: .12em;
+      color: #fff;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.9), 0 0 12px rgba(40,215,255,.1);
+    }
+
+    .section-copy {
+      max-width: 700px;
+      margin: 20px auto 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.05rem);
+      line-height: 1.65;
+      letter-spacing: .015em;
+    }
+
+    .cards, .service-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .cards::before, .service-cards::before {
+      content: "";
+      position: absolute;
+      top: 5%; bottom: 5%; left: -5%; right: -5%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.4) 0%, transparent 60%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .calc-card, .service-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 250px;
+      border-radius: 20px;
+      padding: 40px 32px;
+      text-align: center;
+      text-decoration: none;
+      overflow: hidden;
+      background: var(--card-bg-rest);
+      border: 1px solid rgba(255,255,255,.04);
+      transition: all .35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 12px 32px rgba(0,0,0,.6);
+    }
+
+    .calc-card::before, .service-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,.005) 30%, transparent 30%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .calc-card:hover, .service-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-bg-hover);
+      box-shadow: 0 16px 40px rgba(0,0,0,.8);
+    }
+
+    /* Unified Prestige Border + Glow System */
+    .calc-cyan, .module-cyan { border-color: rgba(40,215,255,.1); }
+    .calc-cyan:hover, .module-cyan:hover { border-color: rgba(40,215,255,.4); box-shadow: 0 16px 40px rgba(0,0,0,.8), 0 0 20px rgba(40,215,255,.1), inset 0 0 12px rgba(40,215,255,.05); }
+    
+    .calc-orange, .module-orange { border-color: rgba(255,106,26,.1); }
+    .calc-orange:hover, .module-orange:hover { border-color: rgba(255,106,26,.4); box-shadow: 0 16px 40px rgba(0,0,0,.8), 0 0 20px rgba(255,106,26,.1), inset 0 0 12px rgba(255,106,26,.05); }
+    
+    .calc-yellow, .module-yellow { border-color: rgba(255,212,0,.1); }
+    .calc-yellow:hover, .module-yellow:hover { border-color: rgba(255,212,0,.4); box-shadow: 0 16px 40px rgba(0,0,0,.8), 0 0 20px rgba(255,212,0,.1), inset 0 0 12px rgba(255,212,0,.05); }
+    
+    .calc-blue, .module-blue { border-color: rgba(75,134,255,.1); }
+    .calc-blue:hover, .module-blue:hover { border-color: rgba(75,134,255,.4); box-shadow: 0 16px 40px rgba(0,0,0,.8), 0 0 20px rgba(75,134,255,.1), inset 0 0 12px rgba(75,134,255,.05); }
+
+    .module-red { border-color: rgba(255,42,85,.1); }
+    .module-red:hover { border-color: rgba(255,42,85,.4); box-shadow: 0 16px 40px rgba(0,0,0,.8), 0 0 20px rgba(255,42,85,.1), inset 0 0 12px rgba(255,42,85,.05); }
+
+    .module-emerald { 
+      grid-column: 1 / -1; 
+      border-color: rgba(42,240,165,.18); 
+      background: linear-gradient(180deg, rgba(6,14,10,.96), rgba(2,5,3,1));
+      box-shadow: 0 12px 36px rgba(0,0,0,.75), inset 0 0 16px rgba(42,240,165,.02);
+    }
+    .module-emerald:hover { 
+      border-color: rgba(42,240,165,.6); 
+      background: linear-gradient(180deg, rgba(8,18,14,.98), rgba(3,7,5,1));
+      box-shadow: 0 20px 48px rgba(0,0,0,.9), 0 0 28px rgba(42,240,165,.15), inset 0 0 16px rgba(42,240,165,.06); 
+    }
+
+    /* Core Element Typography & Colors */
+    .calc-cyan .calc-icon, .calc-cyan h3, .module-cyan .service-icon, .module-cyan h3 { color: var(--cyan); text-shadow: 0 0 10px rgba(40,215,255,.2); }
+    .calc-orange .calc-icon, .calc-orange h3 { color: var(--orange); text-shadow: 0 0 10px rgba(255,106,26,.2); }
+    .calc-yellow .calc-icon, .calc-yellow h3, .module-yellow .service-icon, .module-yellow h3 { color: var(--yellow); text-shadow: 0 0 10px rgba(255,212,0,.2); }
+    .calc-blue .calc-icon, .calc-blue h3, .module-blue .service-icon, .module-blue h3 { color: var(--blue); text-shadow: 0 0 10px rgba(75,134,255,.2); }
+    .module-red .service-icon, .module-red h3 { color: var(--red); text-shadow: 0 0 10px rgba(255,42,85,.2); }
+    .module-emerald .service-icon, .module-emerald h3 { color: var(--emerald); text-shadow: 0 0 10px rgba(42,240,165,.2); }
+
+    .price-pill {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: .6rem;
+      letter-spacing: .12em;
+      color: rgba(42,240,165,0.9);
+      border: 1px solid rgba(42,240,165,.25);
+      background: rgba(0,16,8,.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 0 8px rgba(42,240,165,.05);
+      text-transform: uppercase;
+    }
+
+    .calc-icon, .service-icon {
+      font-size: 1.8rem;
+      margin-bottom: 18px;
+      line-height: 1;
+    }
+
+    .calc-card h3, .service-card h3 {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+      line-height: 1.4;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .calc-open {
+      margin-top: 26px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      color: rgba(255,255,255,.4);
+      text-transform: uppercase;
+      transition: all .25s ease;
+    }
+
+    .calc-card:hover .calc-open { transform: translateX(4px); }
+    .calc-cyan:hover .calc-open { color: var(--cyan); text-shadow: 0 0 10px rgba(40,215,255,.3); }
+    .calc-orange:hover .calc-open { color: var(--orange); text-shadow: 0 0 10px rgba(255,106,26,.3); }
+    .calc-yellow:hover .calc-open { color: var(--yellow); text-shadow: 0 0 10px rgba(255,212,0,.3); }
+    .calc-blue:hover .calc-open { color: var(--blue); text-shadow: 0 0 10px rgba(75,134,255,.3); }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      margin: 80px 0 56px;
+      background: linear-gradient(90deg, transparent, rgba(40,215,255,.15), rgba(40,215,255,.4), rgba(40,215,255,.15), transparent);
+      box-shadow: 0 0 8px rgba(40,215,255,.15);
+    }
+
+    .service-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 30px;
+      padding: 13px 26px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.04);
+    }
+
+    .service-card:hover .service-cta {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.06);
+    }
+
+    .service-cta:hover {
+      background: #fff !important;
+      color: #000 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 255, 255, 0.15), 0 0 10px rgba(255,255,255,0.2), inset 0 1px 1px rgba(255,255,255,1) !important;
+      border-color: #fff !important;
+    }
+
+    .footer {
+      padding: 80px 0 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .7rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      opacity: .5;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .hero { min-height: auto; padding-bottom: 24px; }
+      .cards, .service-cards { grid-template-columns: 1fr; }
+      .module-emerald { grid-column: 1; }
+      .trust-strip { padding: 24px 16px; margin-top: 32px; }
+    }
+
+    @media (max-width: 720px) {
+      .container { width: min(1180px, calc(100vw - 32px)); }
+      .nav { padding: 16px 0 20px; }
+      .beam-wrap { height: 80px; margin-top: 16px; }
+      .orb-shell { width: 80px; height: 80px; }
+      .hero-title { margin-top: 24px; letter-spacing: .16em; }
+      .hero-sub { margin-top: 12px; letter-spacing: .12em; }
+      .section-title { font-size: clamp(1.4rem, 5vw, 1.8rem); }
+      .calc-card, .service-card { min-height: 220px; padding: 32px 24px; }
+      .divider { margin: 64px 0 48px; }
+      .footer { font-size: .65rem; letter-spacing: .25em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="container">
+      <section class="nav">
+        <div><a class="nav-pill" href="index.html">← Egress</a></div>
+        <div class="nav-right">
+          <a class="nav-pill" href="chronos.html">◴ Chronos</a>
+          <a class="nav-pill" href="sentinel.html">⚡ Sentinel</a>
+        </div>
+      </section>
+
+      <section class="hero">
+        <div class="beam-wrap">
+          <div class="beam-left"></div>
+          <div class="beam-right"></div>
+          <div class="orb-shell">
+            <div class="diamond-stack">
+              <div class="gem-plane gem-1"></div>
+              <div class="gem-plane gem-2"></div>
+              <div class="gem-plane gem-3"></div>
+              <div class="core-dot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-title tron">Web Design &amp;<br>Digital Tools</div>
+        <div class="hero-sub tron">Free Business<br>Calculators</div>
+        <div class="hero-copy">
+          Use these free business calculators to identify wasted time, lost revenue, software inefficiency, and missed automation opportunities—then deploy the right build to fix them.
+        </div>
+
+        <div class="trust-strip">
+          <div class="strip-overline">System Compatibility</div>
+          <div class="strip-headline">Built for businesses requiring high-conversion websites, smarter tools, and optimized operational flow.</div>
+          <div class="strip-sub">Identify inefficiencies using the diagnostics below, then move directly into the service path designed to correct them.</div>
+          <div class="chip-group">
+            <div class="chip">Web Design</div>
+            <div class="chip">Custom Tools</div>
+            <div class="chip">Automation</div>
+            <div class="chip">System Audits</div>
+            <div class="chip">Integration</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="cards">
+          <a class="calc-card calc-cyan" href="business-time-waste-cost-calculator-core.html">
+            <div class="price-pill">[ ACCESS: FREE ]</div>
+            <div class="calc-icon">◷</div>
+            <h3>Business Time Waste<br>Calculator</h3>
+            <div class="calc-open">&gt; RUN ANALYSIS_</div>
+          </a>
+
+          <a class="calc-card calc-orange" href="automation-savings-calculator-core.html">
+            <div class="price-pill">[ ACCESS: FREE ]</div>
+            <div class="calc-icon">▣</div>
+            <h3>Automation Savings<br>Calculator</h3>
+            <div class="calc-open">&gt; LAUNCH TOOL_</div>
+          </a>
+
+          <a class="calc-card calc-yellow" href="software-cost-waste-calculator-core.html">
+            <div class="price-pill">[ ACCESS: FREE ]</div>
+            <div class="calc-icon">▤</div>
+            <h3>Software Cost Waste<br>Calculator</h3>
+            <div class="calc-open">&gt; RUN DIAGNOSTIC_</div>
+          </a>
+
+          <a class="calc-card calc-blue" href="lead-quality-score-calculator-core.html">
+            <div class="price-pill">[ ACCESS: FREE ]</div>
+            <div class="calc-icon">%</div>
+            <h3>Lead Quality Score<br>Calculator</h3>
+            <div class="calc-open">&gt; COMPUTE SCORE_</div>
+          </a>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title tron">DIAGNOSTICS COMPLETE.<br>RECOVERY STARTS HERE.</div>
+          <div class="section-copy">
+            The calculators above show where time, money, and opportunity are being lost. The service modules below are built to correct those problems through stronger websites, smarter tools, cleaner automation, and tighter system design.<br><br>Select the path that fits your business, then initiate your build request.
+          </div>
+        </div>
+
+        <div class="service-cards">
+          
+          <div class="service-card module-cyan">
+            <div class="service-icon">▥</div>
+            <h3>High-Conversion<br>Web Design</h3>
+            <a class="service-cta" href="contact.html?service=web-design">START WEB BUILD</a>
+          </div>
+
+          <div class="service-card module-yellow">
+            <div class="service-icon">⌗</div>
+            <h3>Custom Tools<br>&amp; Calculators</h3>
+            <a class="service-cta" href="contact.html?service=custom-calculator">CONFIGURE TOOL</a>
+          </div>
+
+          <div class="service-card module-blue">
+            <div class="service-icon">⚡</div>
+            <h3>Business Process<br>Automation</h3>
+            <a class="service-cta" href="contact.html?service=systems-automation">BOOK AUTOMATION CALL</a>
+          </div>
+
+          <div class="service-card module-red">
+            <div class="service-icon">&gt;_</div>
+            <h3>System Audits &amp;<br>Revenue Diagnostics</h3>
+            <a class="service-cta" href="contact.html?service=system-audit">REQUEST AUDIT</a>
+          </div>
+
+          <div class="service-card module-emerald">
+            <div class="service-icon">▣</div>
+            <h3>Tool + System<br>Integration</h3>
+            <a class="service-cta" href="contact.html?service=module-integration">BOOK INTEGRATION CALL</a>
+          </div>
+
+        </div>
+      </section>
+
+      <footer class="footer">Behavioral Systems Consulting™ 2026</footer>
+    </main>
+  </div>
+</body>
+</html>
